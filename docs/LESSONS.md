@@ -4,6 +4,8 @@ Mistakes that already cost time. Add new ones at the top of the right section, w
 
 ## From building this project
 
+- **2026-12-29: `display: none` does not keep a post quiet.** Instagram took the videos in hidden posts for fully on screen and played them with sound. A hidden element measures as 0 by 0 at the top left corner, which careless code counts as visible. Where hidden content can play, add `visibility: hidden`, which is inherited, and test with something that really plays.
+- **2026-12-29: the owner's Chrome loads the files in this folder as they are.** The popup reads them each time it opens, so a file that was broken for a minute during an edit showed up as an error in `chrome://extensions`. Check scripted edits with `node --check` before writing them, and break code on purpose only in a copy.
 - **2026-12-29: `overflow: hidden` does not stop the arrow keys.** Chrome 159 still scrolls a focused list with them. A test pressed the key before the reel had started playing and moved on.
 - **2026-12-29: a site's scripts are public even when its pages are not.** Instagram shows a different reel viewer to people who are signed out, but its scripts name the shared modules. They revealed a second way of scrolling that some accounts get, which switches snapping off, and how seen stories are drawn. Look in `performance.getEntriesByType('resource')` for the script addresses and search them for `__d("`.
 - **2026-12-29: some sites publish their old templates.** Reddit blocks automated browsers, and the owner's copied Home was empty, so neither could show a filled feed. Reddit's server code is public and matched the copy. It also showed which addresses count as r/all, which no page layout would. Look for published source before asking for another paste.

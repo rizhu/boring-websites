@@ -6,6 +6,12 @@
   const everywhere = () => true;
   const watchingReel = ({ pathname }) => /^\/reels\/[^/]+\/?$/.test(pathname);
 
+  // Hidden posts must not play. The CSS already makes Instagram see them as hidden; this is for any
+  // player that does not look, and for one that was playing when hiding came back on.
+  const silence = ({ target }) => {
+    if (target.closest('main div:has(img[src*="illo-confirm-refresh"]) ~ article')) target.pause();
+  };
+
   // Nothing in the page says which reel is the current one, so mark the one in view for the CSS.
   function keepReelInView() {
     const list = document.querySelector('main > div');
@@ -91,6 +97,7 @@
           'main div:has(> article) > div > div > div:has(img[src*="illo-confirm-refresh"]) + div',
           'main div:has(img[src*="illo-confirm-refresh"]) + div:has(> [role="progressbar"])',
         ],
+        intercept: { play: silence, timeupdate: silence },
       },
       {
         id: 'suggested-accounts',

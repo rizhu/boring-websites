@@ -78,8 +78,11 @@
     </script>
     <script>
       const list = document.getElementById('list');
+      // One second of silence. The players are muted because Chrome wants a click before any sound.
+      const SILENCE = `data:audio/wav;base64,${btoa('RIFF\x64\x1f\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x40\x1f\0\0' + '\x80'.repeat(8000))}`;
+      const PLAYER = `<div class="player"><video muted loop src="${SILENCE}"></video></div>`;
       const batches = [
-        '<article class="followed" data-interactable="">A friend\'s post</article>',
+        `<article class="followed" data-interactable="">A friend's video${PLAYER}</article>`,
         '<article class="followed" data-interactable="">Another friend\'s post</article>',
         `<div id="end"><div>
           <div><div>
@@ -89,12 +92,12 @@
             <div class="html-div"></div>
           </div></div>
           <div class="html-div" id="suggested-heading"><div class="html-div"><div class="html-div"><h3>Suggested Posts</h3></div></div></div>
-        </div></div><article class="suggested" data-interactable="">A stranger's post</article>`,
+        </div></div><article class="suggested" data-interactable="">A stranger's video${PLAYER}</article>`,
       ];
       window.loads = 0;
       const load = () => {
         if (window.loads >= 12) return;
-        list.insertAdjacentHTML('beforeend', batches[window.loads] ?? '<article class="suggested" data-interactable="">A stranger\'s post</article>');
+        list.insertAdjacentHTML('beforeend', batches[window.loads] ?? `<article class="suggested" data-interactable="">A stranger's video${PLAYER}</article>`);
         window.loads += 1;
       };
       load();
@@ -106,6 +109,27 @@
         observer.observe(loader);
       });
       observer.observe(loader);
+
+      // Which video plays, after PolarisViewpointManager and polarisAutoplayReducer: the one nearest to
+      // the middle of those on screen. A box without a size counts as on screen if it touches the
+      // screen, and only the box itself is asked whether it is hidden. Both are Instagram's.
+      window.playing = null;
+      const share = (el) => {
+        const { display, opacity, visibility } = getComputedStyle(el);
+        if (display === 'none' || opacity === '0' || visibility === 'hidden') return 0;
+        const { top, bottom, height } = el.getBoundingClientRect();
+        if (bottom < 0 || top > innerHeight) return 0;
+        return height === 0 ? 1 : (Math.min(bottom, innerHeight) - Math.max(top, 0)) / height;
+      };
+      const distance = (el) => Math.abs(innerHeight / 2 - (el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2));
+      setInterval(() => {
+        const [player] = [...document.querySelectorAll('.player')].filter((el) => share(el) >= 0.25).sort((a, b) => distance(a) - distance(b));
+        const next = player?.firstElementChild ?? null;
+        if (next === window.playing) return;
+        window.playing?.pause();
+        window.playing = next;
+        next?.play().catch(() => {}); // rejects when paused at once
+      }, 50);
     </script>
   </body>
 </html>

@@ -13,7 +13,7 @@ Everything else stays. To repair the selectors, follow "Repairing a site" in `AG
 
 ## Selectors in use
 
-All are built from the owner's live page, copied on 2026-12-29 (desktop, English). A second copy that day, with hiding on, shows `reels-tab` and `suggested-posts` working there: the Reels entry, the "Suggested Posts" heading, the posts after it and the loader all have a height of 0. `suggested-accounts` is built from that second copy and not yet confirmed.
+All are built from the owner's live page, copied on 2026-12-29 (desktop, English). A second copy that day, with hiding on, shows `reels-tab` and `suggested-posts` working there: the Reels entry, the "Suggested Posts" heading, the posts after it and the loader all have a height of 0. A third copy shows the same for `suggested-accounts`.
 
 ### reels-tab
 
@@ -32,7 +32,16 @@ All are built from the owner's live page, copied on 2026-12-29 (desktop, English
 | 2 | `main div:has(> article) > div > div > div:has(<picture>) + div` | The "Suggested Posts" heading, which sits inside that block. The exact depth matters: without it, the rule also hides the text "You're all caught up". |
 | 3 | `main div:has(<picture>) + div:has(> [role="progressbar"])` | The loader. Before the end-of-feed block appears it must stay, because it loads the followed posts. |
 
-[instagram-feed-blocker](https://github.com/shbernal/instagram-feed-blocker) reports that hiding the loader stops Instagram from loading more. We have not seen that ourselves. If the owner reports a slow or busy Home page, check this first. The second copy had 54 hidden posts after the end-of-feed block. They may have loaded during a pause or before the tab was reloaded, or hiding the loader may not stop loading; the copy cannot tell which.
+Hiding the loader stops Instagram from loading more, as [instagram-feed-blocker](https://github.com/shbernal/instagram-feed-blocker) also reports. `IGDSInfiniteScrollTrigger.react` waits until the browser says it is on screen. The third copy fits: 7 hidden posts, which came together with the end-of-feed block. The second had 54, probably loaded during a pause.
+
+**Hidden posts must not play.** On 2026-12-29 the owner heard sound at the end of the feed. `display: none` alone caused it, through two details of Instagram's scripts:
+
+- `PolarisViewpointUtils.isElementHidden` reads the style of the video's own box, not of the post around it. `display` is not inherited, so the box does not look hidden.
+- `PolarisDOMRectUtils.computeRectVisibility` counts a box without a size as 100% visible if it touches the screen. A hidden box measures as 0 by 0 at the top left corner.
+
+So the video of a hidden post counted as fully on screen, and played when no visible video was nearer to the middle. `visibility: hidden` is inherited, so with it Instagram sees the box as hidden. `intercept` also pauses anything that plays in a suggested post, for players that check in another way: the one for music on photo posts is not in the public scripts.
+
+Checked with those scripts on the live site, signed out: inside a post hidden by the old rule a box was reported as "entered, 100%", and with the new rule not at all.
 
 ### suggested-accounts
 
@@ -58,7 +67,7 @@ So a ring with any strong color is new, and one with only grey is seen. An entry
 
 Each `li` has a fixed place, `transform: translateX(<index × width>px)`, and only those near the visible part are in the page (`PolarisVirtualHSnapScroll.react`). Hiding some would leave holes, so the others are moved with `translate`, which adds to `transform` instead of replacing it.
 
-The label may also say it ("Story by ..., not seen"), but no source confirms that. "Copy page layout" now reports the color of small drawings and labels that end in "seen". If the part fails, ask for a new copy first.
+The owner's third copy confirms the colors: 4 stories with a colored ring whose label ends in "not seen", and 8 with a grey ring whose label ends in "seen". The labels could replace the drawing if it ever changes, but only in English.
 
 ### reels-arrows
 

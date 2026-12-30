@@ -70,7 +70,7 @@ test('hides "Suggested for you" beside the feed and keeps the rest of that colum
 
 test('a link to suggested accounts inside the feed hides no posts', async () => {
   const link = '<div><div><div><a href="/explore/people/" role="link">See all</a></div></div></div>';
-  const page = await ext.open(HOME, home.replace("A friend\\'s post", `$&${link}`));
+  const page = await ext.open(HOME, home.replace("A friend's video", `$&${link}`));
   assert.equal(await visible(page, '.followed a[href="/explore/people/"]'), true);
   await finish(page);
 });
@@ -142,6 +142,49 @@ test('switching tabs does not move a feed that is still being read', async () =>
   await page.eval(`document.dispatchEvent(new Event('visibilitychange'))`);
   await pause(60);
   assert.equal(await page.eval('scrollY'), 100);
+  await finish(page);
+});
+
+// Which kinds of posts are playing, and which have ever started.
+const PLAYING = `[...document.querySelectorAll('article :is(video, audio)')].filter((el) => !el.paused).map((el) => el.closest('article').className)`;
+const toTheEnd = async (page) => {
+  await page.eval(`window.started = []; addEventListener('play', ({ target }) => started.push(target.closest('article').className), true)`);
+  await waitFor(() => page.eval(`scrollTo(0, 1e6), Boolean(document.querySelector('.suggested video'))`), 'the end of the feed');
+};
+
+test('suggested posts do not play, and a friend\'s video still does', async () => {
+  const page = await ext.open(HOME, home);
+  await waitFor(async () => (await page.eval(PLAYING)).join() === 'followed', 'the friend\'s video to play');
+  await toTheEnd(page);
+  await waitFor(async () => (await page.eval(PLAYING)).length === 0, 'the friend\'s video to stop when it is off screen');
+  await pause(300); // six of Instagram's checks
+  assert.deepEqual(await page.eval('started'), [], 'Instagram must not even try');
+  await page.eval('scrollTo(0, 0)');
+  await waitFor(async () => (await page.eval(PLAYING)).join() === 'followed', 'the friend\'s video to play again');
+  await finish(page);
+});
+
+test('stops anything in a suggested post that plays anyway', async () => {
+  const page = await ext.open(HOME, home);
+  await toTheEnd(page);
+  await page.eval(`{
+    const post = document.querySelector('.suggested');
+    const music = Object.assign(document.createElement('audio'), { src: SILENCE, muted: true, loop: true });
+    post.append(music);
+    for (const el of [music, post.querySelector('video')]) el.play().catch(() => {});
+  }`);
+  await waitFor(() => page.eval(`started.filter((kind) => kind === 'suggested').length === 2`), 'both to start');
+  await waitFor(async () => (await page.eval(PLAYING)).length === 0, 'both to stop');
+  await finish(page);
+});
+
+test('a suggested post plays while hiding is off and stops when it is back on', async () => {
+  const page = await ext.open(HOME, home);
+  await ext.store('instagram', { enabled: false });
+  await toTheEnd(page);
+  await waitFor(async () => (await page.eval(PLAYING)).join() === 'suggested', 'the suggested video to play');
+  await ext.store('instagram', { enabled: true });
+  await waitFor(async () => !(await page.eval(PLAYING)).includes('suggested'), 'it to stop');
   await finish(page);
 });
 

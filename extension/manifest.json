@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Be Productive",
-  "version": "1.12.0",
+  "version": "1.12.1",
   "description": "Removes endless feeds from sites you still need, and keeps the useful parts working.",
   "minimum_chrome_version": "123",
   "permissions": ["storage", "activeTab", "scripting"],

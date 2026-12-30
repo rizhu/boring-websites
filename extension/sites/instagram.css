@@ -18,6 +18,9 @@ html[data-be-productive~="suggested-posts"] :is(
   main div:has(img[src*="illo-confirm-refresh"]) + div:has(> [role="progressbar"])
 ) {
   display: none !important;
+  /* Instagram asks each video, not the post around it, whether it is hidden. Only this is inherited;
+     without it, it takes the videos for fully on screen and plays them. */
+  visibility: hidden !important;
 }
 
 html[data-be-productive~="suggested-accounts"] :is(

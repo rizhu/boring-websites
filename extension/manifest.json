@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Be Productive",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Removes endless feeds from sites you still need, and keeps the useful parts working.",
   "minimum_chrome_version": "123",
   "permissions": ["storage", "activeTab", "scripting"],
@@ -37,6 +37,12 @@
       "matches": ["https://www.youtube.com/*"],
       "css": ["sites/youtube.css"],
       "js": ["core.js", "sites/youtube.js", "content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.reddit.com/*", "https://old.reddit.com/*"],
+      "css": ["sites/reddit.css"],
+      "js": ["core.js", "sites/reddit.js", "content.js"],
       "run_at": "document_start"
     }
   ]

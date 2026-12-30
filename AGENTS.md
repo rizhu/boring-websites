@@ -1,6 +1,6 @@
 # Be Productive: agent guide
 
-A Chrome extension for sites that are useful but also waste the owner's time. For each site it removes the doomscrolling part and keeps the rest working. On LinkedIn the home feed, puzzle games, "Add to your feed" box and endless people suggestions are hidden, while messages, invitations, notifications, jobs and profiles stay. On Instagram the Reels tab and the suggested posts after "You're all caught up" are hidden. On YouTube the Shorts entry in the sidebar and the whole Home feed are hidden, and a Short that is opened does not lead to the next.
+A Chrome extension for sites that are useful but also waste the owner's time. For each site it removes the doomscrolling part and keeps the rest working. On LinkedIn the home feed, puzzle games, "Add to your feed" box and endless people suggestions are hidden, while messages, invitations, notifications, jobs and profiles stay. On Instagram the Reels tab and the suggested posts after "You're all caught up" are hidden. On YouTube the Shorts entry in the sidebar and the whole Home feed are hidden, and a Short that is opened does not lead to the next. On Reddit's old layout the Home feed, r/all, r/popular and the row of subreddits at the top are hidden.
 
 Breaking a useful part of a site is worse than briefly showing a feed. All sites live in this one extension; do not split it.
 
@@ -82,5 +82,6 @@ Add a part to the site's `.js` and a matching rule to its `.css`, then extend it
 | Instagram `reels-tab`, `suggested-posts` | pass in Chrome 159, 2026-12-29 | not yet. Built from the layout the owner copied on 2026-12-29. Waiting for them to check it. |
 | YouTube `shorts-tab`, `feed` | pass in Chrome 159, 2026-12-29 | partly, by an agent, signed out; see `docs/sites/youtube.md`. The owner's signed-in Home is not yet confirmed. |
 | YouTube `shorts-arrows`, `shorts-queue` | pass in Chrome 159, 2026-12-29 | partly, by an agent, signed out and with autoscroll forced on. Not yet confirmed by the owner. |
+| Reddit (old layout) `feed`, `top-bar`, `all-link` | pass in Chrome 159, 2026-12-29 | not yet. Built from the layout the owner copied on 2026-12-29 and Reddit's published templates. Reddit blocks agents, so only the owner can check it. |
 
 Update this table once someone confirms a site.

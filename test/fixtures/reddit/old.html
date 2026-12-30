@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- The old layout. Frame copied from the owner's live Home on 2026-12-29 with "Copy page layout";
+     posts and the "view more" links from Reddit's published templates, because that Home was empty.
+     See docs/sites/reddit.md. Content is invented. Every kind of page uses #siteTable, so this one
+     file stands in for Home, r/all, a subreddit and a post. -->
+<html lang="en">
+  <head><title>reddit</title><style>
+    ul { list-style: none; margin: 0; padding: 0 } .flat-list li { display: inline-block }
+    #sr-header-area { height: 18px; overflow: hidden } .width-clip > *, .sr-list ul { display: inline-block }
+    .side { float: right; width: 300px } .listing-chooser { float: left; width: 150px }
+    .drop-choices { display: none } .post { min-height: 60px }
+  </style></head>
+  <body class="listing-page hot-page front-page">
+    <div id="header" role="banner">
+      <a tabindex="1" href="#content" id="jumpToContent">jump to content</a>
+      <div id="sr-header-area"><div class="width-clip">
+        <button id="redesign-beta-optin-btn" class="redesign-beta-optin">get new reddit</button>
+        <div class="dropdown srdrop" id="my-subreddits"><span class="selected title">my subreddits</span></div>
+        <div class="drop-choices srdrop"><a class="choice" href="https://www.reddit.com/r/mine/">mine</a><a class="bottom-option choice" href="https://www.reddit.com/subreddits/">edit subscriptions</a></div>
+        <div class="sr-list">
+          <ul class="flat-list sr-bar hover"><li><a href="https://www.reddit.com/">home</a></li><li><span class="separator">-</span><a href="https://www.reddit.com/r/popular/">popular</a></li><li><span class="separator">-</span><a href="https://www.reddit.com/r/all/">all</a></li></ul>
+          <span class="separator">|</span>
+          <ul class="flat-list sr-bar hover"><li><a href="https://www.reddit.com/r/mine/">mine</a></li></ul>
+          <span class="separator">|</span>
+          <ul class="flat-list sr-bar hover" id="sr-bar"><li><a href="https://www.reddit.com/r/gaming/">gaming</a></li><li><span class="separator">-</span><a href="https://www.reddit.com/r/news/">news</a></li></ul>
+        </div>
+        <a href="https://www.reddit.com/subreddits/" id="sr-more-link">edit »</a>
+      </div></div>
+      <div id="header-bottom-left">
+        <a href="/" id="header-img" class="default-header">reddit.com</a>
+        <ul class="tabmenu"><li class="selected"><a href="https://www.reddit.com/">best</a></li><li><a href="https://www.reddit.com/hot/">hot</a></li><li><a href="https://www.reddit.com/new/">new</a></li><li><a href="https://www.reddit.com/top/">top</a></li></ul>
+      </div>
+      <div id="header-bottom-right"><span class="user"><a href="https://www.reddit.com/user/someone/">someone</a></span> | <a id="mail" href="https://www.reddit.com/message/inbox/">messages</a> | <a id="notifications" href="https://www.reddit.com/notifications">notifications</a></div>
+    </div>
+    <div class="side"><div><form id="search" role="search" action="https://www.reddit.com/search"><input type="text" name="q"><input type="submit" value=""></form></div></div>
+    <div class="listing-chooser"><div class="grippy"></div><div class="contents">
+      <ul class="global"><li id="chooser-home" class="selected"><a href="https://www.reddit.com/">home<br><span class="description">your front page</span></a></li></ul>
+      <h3>multireddits</h3>
+      <ul class="multis"><li id="chooser-multi"><a href="https://www.reddit.com/user/someone/m/all/">all</a></li></ul>
+      <ul class="other"><li id="chooser-all"><a href="https://www.reddit.com/r/all/">all<br><span class="description">from all subreddits</span></a></li><li id="chooser-saved"><a href="https://www.reddit.com/user/someone/saved">saved</a></li></ul>
+    </div></div>
+    <div class="content" role="main">
+      <style>.link .rank { width: 2ch }</style>
+      <div id="siteTable" class="sitetable linklisting">
+        <div class="thing link post"><span class="rank">1</span><div class="entry"><p class="title"><a href="https://www.reddit.com/r/pics/comments/abc/a_post/">A post</a></p></div></div>
+        <script>window.postHeightDuringParse = document.querySelector('.post').getBoundingClientRect().height;</script>
+        <div class="clearleft"></div>
+        <div class="thing link promotedlink"><div class="entry"><p class="title"><a href="https://ads.example/">An advert</a></p></div></div>
+        <div class="nav-buttons"><span class="nextprev">view more: <a href="https://www.reddit.com/?count=25&amp;after=t3_abc" rel="nofollow next">next ›</a></span></div>
+      </div>
+      <div class="commentarea"><div id="siteTable_t3_abc" class="sitetable nestedlisting"><div class="thing comment">A comment</div></div></div>
+    </div>
+    <div class="footer-parent"><div class="footer rounded"><ul class="flat-vert"><li class="flat-vert title">about</li><li><a href="https://www.redditinc.com/blog">blog</a></li></ul></div></div>
+  </body>
+</html>

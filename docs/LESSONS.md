@@ -4,6 +4,7 @@ Mistakes that already cost time. Add new ones at the top of the right section, w
 
 ## From building this project
 
+- **2026-12-29: some sites publish their old templates.** Reddit blocks automated browsers, and the owner's copied Home was empty, so neither could show a filled feed. Reddit's server code is public and matched the copy. It also showed which addresses count as r/all, which no page layout would. Look for published source before asking for another paste.
 - **2026-12-29: hiding things can break the page's own arithmetic.** YouTube computes the current Short from scroll positions, so `display: none` on the others made it jump to a wrong one, and left its controls broken after hiding went off. Where a page measures its content, use `visibility: hidden`, and always test switching on and off in the middle.
 - **2026-12-29: test the cause, not only the visible route.** Every scroll was blocked, yet autoscroll in a background tab would have moved on, because it does not scroll. Reading the site's handler (`Runtime.getProperties`, then `Debugger.getScriptSource`) showed it at once.
 - **2026-12-29: run the same steps without the extension.** Shorts also changed when the window was resized. A control run showed that YouTube does this by itself.

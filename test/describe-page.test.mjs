@@ -67,7 +67,7 @@ test('on a supported site it also reports the selectors in use', async () => {
 // Without it, YouTube's Home cannot be told apart from Subscriptions.
 test('includes the page type that some sites put on their elements', async () => {
   const { layout } = await copyLayout('https://www.youtube.com/', fixture('youtube/home'));
-  assert.deepEqual(layout.parts, { 'shorts-tab': [1, 1, 1], feed: [1], 'shorts-arrows': [0], 'shorts-queue': [0] });
+  assert.deepEqual(layout.parts, { 'shorts-tab': [1, 1, 1], feed: [1], suggestions: [1], comments: [0, 0, 0, 0, 0], 'shorts-arrows': [0], 'shorts-queue': [0] });
   assert.ok(layout.signs.some((line) => line.includes('ytd-browse[page-subtype="home"]')), layout.signs.join('\n'));
 });
 

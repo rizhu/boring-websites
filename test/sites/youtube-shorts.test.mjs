@@ -50,17 +50,28 @@ for (const [name, act] of Object.entries(WAYS)) {
   });
 }
 
-test('hides the arrows and the other Shorts, and keeps the current one and its comments', async () => {
+test('hides the arrows, the comments and the other Shorts, and keeps the current one and its description', async () => {
   const page = await ext.open(SHORT, short);
   await settle();
   assert.equal(await visible(page, '.navigation-container'), false);
   assert.equal(await visible(page, 'ytd-player'), true);
+  for (const part of ['#comments-button', '[target-id="engagement-panel-comments-section"]']) assert.equal(await visible(page, part), false, part);
+  for (const part of ['like-button-view-model', '#share-button', '[target-id="engagement-panel-structured-description"]']) assert.equal(await visible(page, part), true, part);
   const shown = `[...document.querySelectorAll('.reel-video-in-sequence-new')].map((reel) => getComputedStyle(reel).visibility === 'visible')`;
   assert.deepEqual(await page.eval(shown), [false, false, false, true, false, false, false, false, false]);
   assert.ok(await page.eval(`Math.abs(document.querySelector('ytd-player').getBoundingClientRect().top - 56) < 60`), 'the Short is in view');
   await wheel(page, 600);
   await settle();
-  assert.ok(await page.eval(`document.querySelector('#anchored-panel').scrollTop > 0`), 'comments scroll');
+  assert.ok(await page.eval(`document.querySelector('#anchored-panel').scrollTop > 0`), 'the description scrolls');
+  await finish(page);
+});
+
+test('comments that are open when hiding starts leave no empty frame', async () => {
+  const open = short.replace('target-id="engagement-panel-comments-section"', '$& visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"');
+  const page = await ext.open(SHORT, open);
+  assert.equal(await visible(page, '#anchored-panel'), false);
+  await page.eval(`document.querySelector('[target-id="engagement-panel-comments-section"]').setAttribute('visibility', 'ENGAGEMENT_PANEL_VISIBILITY_HIDDEN')`);
+  assert.equal(await visible(page, '#anchored-panel'), true, 'other panels still open');
   await finish(page);
 });
 

@@ -64,7 +64,7 @@ test('Home shows a notice instead of topics, videos and Shorts, and loads nothin
 });
 
 // They are built from the same elements as Home.
-test('leaves Subscriptions, channels and videos alone', async () => {
+test('leaves Subscriptions, channels and the video player alone', async () => {
   for (const [path, subtype] of [['feed/subscriptions', 'subscriptions'], ['@some-channel/videos', 'channels']]) {
     const page = await ext.open(HOME + path, home);
     for (const part of GRID) assert.equal(await visible(page, `.${subtype} ${part}`), true, `${path} ${part}`);
@@ -72,7 +72,7 @@ test('leaves Subscriptions, channels and videos alone', async () => {
     await finish(page);
   }
   const page = await ext.open(`${HOME}watch?v=abc`, home);
-  for (const part of ['#player', '#related']) assert.equal(await visible(page, part), true, part);
+  assert.equal(await visible(page, '#player'), true);
   await finish(page);
 });
 
@@ -105,7 +105,7 @@ test('the popup warns about a missing feed on Home only', async () => {
   for (const [path, html, expected] of [
     ['', home, /^$/],
     ['', redesigned, /Can't find the home feed on.*docs\/sites\/youtube\.md/],
-    ['watch?v=abc', redesigned, /^$/],
+    ['@some-channel/videos', redesigned, /^$/],
   ]) {
     const page = await ext.open(HOME + path, html);
     const popup = await ext.clickToolbarIcon(page);

@@ -30,6 +30,22 @@ html[data-be-productive~="feed"] :is(
   }
 }
 
+html[data-be-productive~="suggestions"] :is(
+  ytd-watch-flexy #related
+) {
+  display: none !important;
+}
+
+html[data-be-productive~="comments"] :is(
+  ytd-watch-flexy ytd-comments#comments,
+  ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"],
+  ytd-shorts #anchored-panel:has(> [target-id="engagement-panel-comments-section"][visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"]),
+  ytd-watch-metadata #comment-teaser,
+  reel-action-bar-view-model > button-view-model:has(button[aria-label*="comment" i])
+) {
+  display: none !important;
+}
+
 html[data-be-productive~="shorts-arrows"] :is(
   ytd-shorts > .navigation-container
 ) {

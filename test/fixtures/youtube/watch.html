@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Watching a video, desktop. Structure copied from the owner's live page on 2026-12-29 with "Copy page
+     layout"; see docs/sites/youtube.md. Content is invented. Suggestions and comments load in batches
+     when their end becomes visible, like the real ones. -->
+<html lang="en">
+  <head>
+    <title>A video - YouTube</title>
+    <style>
+      ytd-app, ytd-watch-flexy, ytd-comments, ytd-playlist-panel-renderer, ytd-watch-metadata, ytd-player, yt-lockup-view-model,
+      ytd-comment-thread-renderer, ytd-continuation-item-renderer, ytd-engagement-panel-section-list-renderer { display: block }
+      #columns { display: flex }
+      #primary { width: 700px }
+      #secondary { width: 400px }
+      ytd-player { height: 400px }
+      yt-lockup-view-model, ytd-comment-thread-renderer { height: 146px }
+      ytd-continuation-item-renderer { height: 60px }
+    </style>
+  </head>
+  <body>
+    <ytd-app><div id="content"><ytd-page-manager id="page-manager">
+      <ytd-watch-flexy role="main"><div id="columns">
+        <div id="primary"><div id="primary-inner">
+          <div id="player"><ytd-player id="ytd-player"><div id="movie_player">Player</div></ytd-player></div>
+          <div id="below"><div>
+            <ytd-watch-metadata>
+              <div id="description">Description</div>
+              <div id="comment-teaser">Someone: a comment</div>
+            </ytd-watch-metadata>
+            <ytd-comments id="comments"><ytd-item-section-renderer id="sections"><div id="contents" class="batches"><ytd-continuation-item-renderer></ytd-continuation-item-renderer></div></ytd-item-section-renderer></ytd-comments>
+          </div></div>
+        </div></div>
+        <div id="secondary"><div id="secondary-inner">
+          <div id="panels">
+            <ytd-engagement-panel-section-list-renderer target-id="engagement-panel-comments-section">Comments</ytd-engagement-panel-section-list-renderer>
+            <ytd-engagement-panel-section-list-renderer target-id="engagement-panel-searchable-transcript">Transcript</ytd-engagement-panel-section-list-renderer>
+          </div>
+          <div id="chat-container">Live chat</div>
+          <ytd-playlist-panel-renderer id="playlist">Playlist</ytd-playlist-panel-renderer>
+          <div id="related"><ytd-watch-next-secondary-results-renderer><div id="items"><ytd-item-section-renderer>
+            <div id="header">All, For you</div>
+            <div id="contents" class="batches"><ytd-continuation-item-renderer></ytd-continuation-item-renderer></div>
+          </ytd-item-section-renderer></div></ytd-watch-next-secondary-results-renderer></div>
+        </div></div>
+      </div></ytd-watch-flexy>
+    </ytd-page-manager></div></ytd-app>
+    <script>
+      window.loads = 0;
+      for (const list of document.querySelectorAll('.batches')) {
+        const item = list.closest('#related') ? 'yt-lockup-view-model' : 'ytd-comment-thread-renderer';
+        const end = list.firstElementChild;
+        const observer = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting || window.loads >= 20) return;
+          window.loads += 1;
+          for (let i = 0; i < 5; i += 1) end.before(document.createElement(item));
+          observer.unobserve(end); // so that an end still on screen loads again
+          observer.observe(end);
+        });
+        observer.observe(end);
+      }
+    </script>
+  </body>
+</html>

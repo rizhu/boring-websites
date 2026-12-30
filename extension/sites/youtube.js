@@ -5,6 +5,7 @@
   // would flash the feed on the way out, so all parts stay on and match only their own elements.
   const everywhere = () => true;
   const watchingShort = ({ pathname }) => pathname.startsWith('/shorts/');
+  const watchingVideo = ({ pathname }) => pathname === '/watch';
 
   globalThis.BP.sites.push({
     id: 'youtube',
@@ -33,6 +34,30 @@
         // Subscriptions, channels and others use the same grid, so page-subtype must stay.
         // The grid also holds the row of topics (All, Music, ...) above the videos.
         selectors: ['ytd-browse[page-subtype="home"] ytd-rich-grid-renderer'],
+      },
+      {
+        // Only the suggestions. The same column can hold a playlist, a transcript or a live chat.
+        id: 'suggestions',
+        name: 'suggestions beside a video',
+        on: everywhere,
+        expectedOn: watchingVideo,
+        selectors: ['ytd-watch-flexy #related'],
+      },
+      {
+        id: 'comments',
+        name: 'comments',
+        on: everywhere,
+        expectedOn: (location) => watchingVideo(location) || watchingShort(location),
+        // In order: below a video; the panel beside a Short, which videos sometimes use too; the frame
+        // around that panel while it is open; a preview of one comment below a video; the button that
+        // opens the panel. Only the button depends on the language. By position it could be Share.
+        selectors: [
+          'ytd-watch-flexy ytd-comments#comments',
+          'ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"]',
+          'ytd-shorts #anchored-panel:has(> [target-id="engagement-panel-comments-section"][visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"])',
+          'ytd-watch-metadata #comment-teaser',
+          'reel-action-bar-view-model > button-view-model:has(button[aria-label*="comment" i])',
+        ],
       },
       {
         id: 'shorts-arrows',

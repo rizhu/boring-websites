@@ -8,6 +8,8 @@
     <style>
       body { margin: 0 }
       ytd-app, ytd-shorts, ytd-player, ytd-reel-video-renderer { display: block }
+      ytd-engagement-panel-section-list-renderer, like-button-view-model, button-view-model { display: block }
+      reel-action-bar-view-model { position: absolute; left: 420px; top: 300px; width: 60px }
       #shorts-container { height: calc(100vh - 56px); margin-top: 56px; overflow-y: scroll; scroll-snap-type: y mandatory }
       .reel-video-in-sequence-new { height: calc(100vh - 96px); margin-bottom: 16px; scroll-snap-align: center; width: 400px }
       ytd-player { height: 100% }
@@ -21,7 +23,15 @@
         <div id="shorts-container"><div id="shorts-inner-container">
           <div id="initial-player-container"></div>
         </div></div>
-        <div id="shorts-panel-container"><div id="anchored-panel"><div style="height: 2000px">Comments</div></div></div>
+        <div id="shorts-panel-container"><div id="anchored-panel">
+          <ytd-engagement-panel-section-list-renderer target-id="engagement-panel-comments-section"><div style="height: 2000px">Comments</div></ytd-engagement-panel-section-list-renderer>
+          <ytd-engagement-panel-section-list-renderer target-id="engagement-panel-structured-description"><div style="height: 2000px">Description</div></ytd-engagement-panel-section-list-renderer>
+        </div></div>
+        <reel-action-bar-view-model>
+          <like-button-view-model><button aria-label="like this video along with 718 thousand other people">718K</button></like-button-view-model>
+          <button-view-model id="comments-button"><label><button aria-label="View 1,622 comments">1,622</button></label></button-view-model>
+          <button-view-model id="share-button"><label><button aria-label="Share">Share</button></label></button-view-model>
+        </reel-action-bar-view-model>
         <div class="navigation-container">
           <div id="navigation-button-up"><button aria-label="Previous video">Up</button></div>
           <div id="navigation-button-down"><button aria-label="Next video">Down</button></div>

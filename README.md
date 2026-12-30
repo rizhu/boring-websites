@@ -6,7 +6,7 @@ Some sites are useful and also eat your day. This Chrome extension removes the e
 |---|---|---|
 | LinkedIn | Home: the feed, puzzle games and "Add to your feed". My Network: the endless "Suggestions for you" | Messages, invitations, notifications, jobs, search, profiles, single posts, LinkedIn News |
 | Instagram | The Reels tab in the menu. Home: everything after "You're all caught up", "Suggested for you" on the right, and stories you have already seen. Watching a reel: the arrows, and scrolling or keys to other reels | Posts from people you follow, new stories, messages, search, profiles, reels people send you |
-| YouTube | Shorts in the left sidebar. Home: all videos, and the row of topics under the search bar. Watching a Short: the arrows, and scrolling, keys or autoscroll to other Shorts | Search, Subscriptions, channels, playlists, history, videos with their suggestions, and single Shorts with their comments |
+| YouTube | Shorts in the left sidebar. Home: all videos, and the row of topics under the search bar. Watching a video: the suggestions on the right, and comments. Watching a Short: comments, the arrows, and scrolling, keys or autoscroll to other Shorts | Search, Subscriptions, channels, playlists, history, videos with their description, transcript and live chat, and single Shorts |
 | Reddit (old layout) | Home, r/all and r/popular: all posts. Every page: the row of subreddits at the top. The link to r/all in the left panel | Subreddits, posts and comments, custom feeds, search, messages, notifications, the "my subreddits" menu |
 
 ## Install

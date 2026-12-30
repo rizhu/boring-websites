@@ -1,7 +1,7 @@
 const { sites, DEFAULTS, WAIT_MS, PAUSE_MS, isHiding, swipeAt, partsAt } = globalThis.BP;
 
 // How far the mouse has to move for the handle to move by 1. Slow on purpose.
-const DRAG_RATIO = 100;
+const DRAG_RATIO = 10;
 
 // Calls `done` once the handle was dragged all the way across and let go there. That takes more
 // than the width of a screen, so moves to the right add up and moves to the left cost nothing.

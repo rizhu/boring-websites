@@ -74,18 +74,18 @@ test('settings of another site change nothing here', async () => {
 });
 
 // Drags the handle by a share of the way to the right end: 1 is all of it. The mouse has to travel
-// a hundred times as far, so it goes back and forth within the window, as a real one would.
+// DRAG_RATIO times as far, so it goes back and forth within the window, as a real one would.
 async function drag(share, { from = 'handle', beforeRelease } = {}) {
   await ext.popup.send('Page.bringToFront'); // Chrome takes seconds per mouse event in a background tab
-  const { x, y, way } = await ext.popup.eval(`(() => {
+  const { x, y, way, ratio } = await ext.popup.eval(`(() => {
     const track = ${inPopup('.swipe')}.getBoundingClientRect();
     const handle = ${inPopup('.handle')}.getBoundingClientRect();
     const x = ${JSON.stringify(from)} === 'handle' ? handle.x + handle.width / 2 : track.right - 10;
-    return { x, y: handle.y + handle.height / 2, way: track.right - handle.right };
+    return { x, y: handle.y + handle.height / 2, way: track.right - handle.right, ratio: DRAG_RATIO };
   })()`);
   const mouse = (type, at) => ext.popup.send('Input.dispatchMouseEvent', { type, x: at, y, button: 'left', buttons: 1, clickCount: 1 });
   await mouse('mousePressed', x);
-  for (let left = way * share * 100; left > 0; left -= 1000) {
+  for (let left = way * share * ratio; left > 0; left -= 1000) {
     await mouse('mouseMoved', x + Math.min(left, 1000));
     await mouse('mouseMoved', x);
   }
@@ -128,9 +128,10 @@ test('a click, or a swipe that stops early, does nothing', async () => {
   await waitFor(swipeable, 'the handle');
   await drag(0);
   await drag(0, { from: 'the end' });
-  await drag(0.01, { beforeRelease: async () => { // the mouse goes as far as the handle has to
+  const ratio = await ext.popup.eval('DRAG_RATIO');
+  await drag(1 / ratio, { beforeRelease: async () => { // the mouse goes as far as the handle has to
     const moved = await handleAt();
-    assert.ok(moved > 1 && moved < 3, `the handle moved by ${moved}`);
+    assert.ok(moved > 1 && moved < 50, `the handle moved by ${moved} of about 190`);
   } });
   await drag(0.9, { beforeRelease: async () => assert.ok(await handleAt() > 150, 'moves to the left cost nothing') });
   await new Promise((resolve) => setTimeout(resolve, 200));

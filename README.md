@@ -63,3 +63,7 @@ Changes apply to open tabs immediately.
 - It makes no network requests and collects nothing. Your settings stay in Chrome.
 
 Working on the code? Start with [AGENTS.md](AGENTS.md).
+
+## License
+
+Copyright (C) 2026 Richard Hu. Licensed under the [GNU General Public License v3.0](LICENSE).

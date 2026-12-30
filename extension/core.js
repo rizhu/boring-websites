@@ -5,7 +5,19 @@ globalThis.BP = {
   sites: [],
 
   // Stored per site, under the site's id.
-  DEFAULTS: { enabled: true, pausedUntil: 0 },
+  DEFAULTS: { enabled: true, pausedUntil: 0, waitUntil: 0 },
+
+  // Showing a site takes a swipe in the popup, a wait, and a second swipe. The second must come
+  // within READY_MS of the wait's end, or one early swipe would skip the wait for good.
+  WAIT_MS: 60_000,
+  READY_MS: 5 * 60_000,
+  PAUSE_MS: 5 * 60_000,
+
+  // What the next swipe is for: 'first' or 'second', or 'wait' while none is accepted.
+  swipeAt({ waitUntil = 0 }, now) { // settings saved before 1.13.0 have no waitUntil
+    if (now < waitUntil) return 'wait';
+    return now < waitUntil + globalThis.BP.READY_MS ? 'second' : 'first';
+  },
 
   isHiding({ enabled, pausedUntil }, now) {
     return enabled && now >= pausedUntil;

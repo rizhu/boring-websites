@@ -41,14 +41,19 @@ Route changes come from the Navigation API's `currententrychange` event, which c
 
 A part may apply to every page if its selectors match nothing else. Instagram's do, because opening a post there changes the address while the feed stays underneath, and an address test would bring the suggestions back behind it. YouTube's do, because it changes the address before it swaps the page, and an address test would flash the feed. Such a part can set `expectedOn`, so that the popup still warns when it is missing from the page it belongs to.
 
-## 6. A switch plus timed pauses
+## 6. A switch, plus a pause that takes effort
 
 The owner asked for on and off. The pauses were added because switching off "just for a minute" tends to become permanent, while a pause ends by itself.
 
 - Evidence: a study of the one sec app found that being offered a way to back out reduced use the most, a delay also helped, and a reflective message did not ([PMC9974409](https://pmc.ncbi.nlm.nih.gov/articles/PMC9974409)). It covers phone apps, so treat it as a hint.
 - **When hiding resumes, a site can ask to go back to the top** (`startOver`). Some sites remove blocks that are far off screen, including the one that marks where the feed should end. **Rejected: reloading the page,** which would lose a half-typed message.
 - **No "show feed" button on the page.** Going to the toolbar is a small, deliberate step.
-- **No forced delay, quotes or statistics.** Nobody asked for them, and people drop tools that annoy them.
+- **Showing takes a swipe, a one minute wait and a second swipe.** On 2026-12-29 the owner asked for as much friction as possible, so that showing is always intended. This replaced one-click buttons for 5 and 15 minutes, and reversed an earlier "no forced delay".
+  - The wait is stored, because Chrome closes the popup at the first click elsewhere.
+  - The second swipe is open for 5 minutes. Without a limit, one swipe in the morning would leave no wait for the rest of the day. The agent chose this limit; the owner did not ask for it.
+  - The swipe counts only when the handle is let go at the end, so dragging back is a way out. **Rejected: a range input,** which jumps to wherever it is clicked and to the end with one key. The swipe therefore has no keyboard equivalent.
+  - The switch still shows everything with one click. The owner's request covered only the pauses.
+- **No quotes or statistics.** Nobody asked for them, and people drop tools that annoy them.
 
 ## 7. No service worker
 

@@ -1,4 +1,26 @@
-const { sites, DEFAULTS, isHiding, partsAt } = globalThis.BP;
+const { sites, DEFAULTS, WAIT_MS, PAUSE_MS, isHiding, swipeAt, partsAt } = globalThis.BP;
+
+// Calls `done` once the handle was dragged all the way across and let go there. Not a range input:
+// a click or a single key would take that to the end.
+function onSwipe(track, done) {
+  const handle = track.querySelector('.handle');
+  let startX = 0;
+  const room = () => track.clientWidth - handle.offsetWidth - 2 * handle.offsetLeft;
+  const dragged = ({ clientX }) => Math.min(Math.max(clientX - startX, 0), room());
+
+  handle.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    startX = event.clientX;
+    handle.setPointerCapture(event.pointerId); // keeps the drag alive outside the handle and popup
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (handle.hasPointerCapture(event.pointerId)) handle.style.translate = `${dragged(event)}px`;
+  });
+  handle.addEventListener('pointerup', (event) => {
+    if (handle.hasPointerCapture(event.pointerId) && dragged(event) === room()) done();
+  });
+  handle.addEventListener('lostpointercapture', () => { handle.style.translate = ''; });
+}
 
 function addSection(site) {
   const template = document.getElementById('site');
@@ -9,9 +31,12 @@ function addSection(site) {
   section.id = site.id;
   find('.name').textContent = `Hide ${site.label}`;
   find('input').addEventListener('change', (event) => save({ enabled: event.target.checked }));
-  find('.pause').addEventListener('click', (event) => {
-    const { minutes } = event.target.dataset;
-    if (minutes) save({ pausedUntil: Date.now() + minutes * 60_000 });
+  onSwipe(find('.swipe'), async () => {
+    const { [site.id]: settings } = await chrome.storage.local.get({ [site.id]: DEFAULTS });
+    const now = Date.now();
+    const swipe = swipeAt(settings, now);
+    if (swipe === 'first') save({ waitUntil: now + WAIT_MS });
+    if (swipe === 'second') save({ pausedUntil: now + PAUSE_MS });
   });
   find('.resume').addEventListener('click', () => save({}));
   document.getElementById('report').before(section);
@@ -19,21 +44,27 @@ function addSection(site) {
 
 async function render() {
   const stored = await chrome.storage.local.get(Object.fromEntries(sites.map(({ id }) => [id, DEFAULTS])));
+  const now = Date.now();
   for (const { id } of sites) {
     const find = (selector) => document.querySelector(`#${id} ${selector}`);
     const { enabled, pausedUntil } = stored[id];
-    const hiding = isHiding(stored[id], Date.now());
+    const hiding = isHiding(stored[id], now);
     const paused = enabled && !hiding;
 
     find('input').checked = enabled;
-    find('.pause').hidden = !hiding;
+    const swipe = swipeAt(stored[id], now);
+    find('.swipe').hidden = !hiding;
+    find('.handle').hidden = swipe === 'wait';
+    find('.hint').textContent = {
+      first: 'Swipe to show for 5 min',
+      wait: `Wait ${Math.ceil((stored[id].waitUntil - now) / 1000)} s, then swipe again`,
+      second: 'Swipe again to show',
+    }[swipe];
     find('.resume').hidden = !paused;
-    if (paused) {
-      const until = new Date(pausedUntil).toLocaleTimeString([], { timeStyle: 'short' });
-      find('.status').textContent = `Visible until ${until}.`;
-    } else {
-      find('.status').textContent = hiding ? 'Hidden.' : 'Visible.';
-    }
+    let status = hiding ? 'Hidden.' : 'Visible.';
+    if (paused) status = `Visible until ${new Date(pausedUntil).toLocaleTimeString([], { timeStyle: 'short' })}.`;
+    // Screen readers may read this out on every write, and render runs every second.
+    if (find('.status').textContent !== status) find('.status').textContent = status;
   }
 }
 
@@ -83,5 +114,6 @@ sites.forEach(addSection);
 document.querySelector('input').focus();
 document.querySelector('#report button').addEventListener('click', copyLayout);
 chrome.storage.local.onChanged.addListener(render);
+setInterval(render, 1000); // counts the wait down, and notices when a wait or a pause ends
 render();
 checkCurrentTab();

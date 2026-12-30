@@ -11,12 +11,12 @@ Plain Manifest V3. No build step, no dependencies, no `npm install`.
 | Path | Role |
 |---|---|
 | `extension/` | The folder Chrome loads. Only shipped files go here. |
-| `extension/core.js` | Site registry, default settings, the "is it hiding now" rule and the "which parts are on this page" rule |
+| `extension/core.js` | Site registry, default settings, the "is it hiding now" rule, the "which swipe is next" rule and the "which parts are on this page" rule |
 | `extension/content.js` | Runs on every supported site. Works out the state and lists the parts to hide in `<html data-be-productive="feed games">` |
 | `extension/sites/<id>.js` | One site's rules: hosts, its parts (each with an id, a page test, selectors and optionally `intercept` or `check`), and the optional hooks `redirect` and `startOver` |
 | `extension/sites/<id>.css` | One rule per part, active while the attribute lists that part |
 | `extension/describe-page.js` | Describes any live page's structure without its content; the popup runs it for "Copy page layout" |
-| `extension/popup.*` | One section per site: on/off switch, 5 and 15 minute pauses, warnings, "Copy page layout" |
+| `extension/popup.*` | One section per site: on/off switch, the two swipes that show a site for 5 minutes, warnings, "Copy page layout" |
 | `test/unit.test.mjs` | Fast checks, including that every site is wired up completely |
 | `test/core.test.mjs` | Shared behaviour in real Chrome |
 | `test/describe-page.test.mjs` | "Copy page layout": what it must contain, and what must never get out |
@@ -28,7 +28,7 @@ Plain Manifest V3. No build step, no dependencies, no `npm install`.
 
 `core.js`, `content.js`, `describe-page.js` and `popup.js` must not mention any site by name.
 
-Settings live in `chrome.storage.local` as `{ <site id>: { enabled, pausedUntil } }`, with `pausedUntil` in epoch ms and 0 for none. The flow is popup → storage → `content.js` in every open tab → attribute → CSS.
+Settings live in `chrome.storage.local` as `{ <site id>: { enabled, pausedUntil, waitUntil } }`. `pausedUntil` is when a pause ends and `waitUntil` when the second swipe opens, both in epoch ms and 0 for none. Only the popup uses `waitUntil`. The flow is popup → storage → `content.js` in every open tab → attribute → CSS.
 
 ## Commands
 

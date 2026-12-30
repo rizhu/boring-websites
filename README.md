@@ -22,7 +22,7 @@ Chrome loads the extension from this folder. If you move or rename it, load it a
 Click the toolbar icon, or press **Option+Shift+P** (Alt+Shift+P on Windows and Linux). Each site has its own controls:
 
 - The switch turns hiding on or off until you change it.
-- **Show for 5 min / 15 min** shows everything, then hides it again automatically.
+- **Swipe to show for 5 min** takes two swipes. Drag the round handle all the way to the right and let go. A one minute wait starts, and it keeps running if you close the popup. Then swipe again within 5 minutes, and everything shows for 5 minutes before it hides itself again. If you come back later than that, start over.
 
 Changes apply to open tabs immediately.
 

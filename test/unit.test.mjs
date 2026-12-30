@@ -10,7 +10,7 @@ const read = (name) => readFileSync(new URL(name, extension), 'utf8');
 
 const ids = readdirSync(new URL('sites/', extension)).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
 for (const id of ids) await import(new URL(`sites/${id}.js`, extension));
-const { sites, DEFAULTS, isHiding } = globalThis.BP;
+const { sites, DEFAULTS, WAIT_MS, READY_MS, isHiding, swipeAt } = globalThis.BP;
 const manifest = JSON.parse(read('manifest.json'));
 
 test('hides by default, not while paused or disabled', () => {
@@ -18,6 +18,16 @@ test('hides by default, not while paused or disabled', () => {
   assert.equal(isHiding({ enabled: true, pausedUntil: 1001 }, 1000), false);
   assert.equal(isHiding({ enabled: true, pausedUntil: 1000 }, 1000), true);
   assert.equal(isHiding({ enabled: false, pausedUntil: 0 }, 1000), false);
+});
+
+test('the second swipe opens after the wait, and only for a while', () => {
+  const waitUntil = 1_000_000 + WAIT_MS;
+  assert.equal(swipeAt(DEFAULTS, Date.now()), 'first');
+  assert.equal(swipeAt({ enabled: true, pausedUntil: 0 }, Date.now()), 'first'); // saved by an older version
+  assert.equal(swipeAt({ waitUntil }, waitUntil - 1), 'wait');
+  assert.equal(swipeAt({ waitUntil }, waitUntil), 'second');
+  assert.equal(swipeAt({ waitUntil }, waitUntil + READY_MS - 1), 'second');
+  assert.equal(swipeAt({ waitUntil }, waitUntil + READY_MS), 'first');
 });
 
 test('wiring: each site file registers one site named after the file', () => {

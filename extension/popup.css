@@ -58,9 +58,45 @@ p {
   margin: 8px 0 12px;
 }
 
-.pause {
-  display: flex;
-  gap: 8px;
+.swipe {
+  position: relative;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  font-size: 13px;
+  line-height: 36px;
+  text-align: center;
+  user-select: none;
+}
+
+.swipe:has(.handle:not([hidden])) .hint {
+  margin-left: 36px;
+}
+
+.handle {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: light-dark(#fff, #10201c);
+  line-height: 32px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle::before {
+  content: "\2192";
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.handle:not(:active) {
+  transition: translate 0.15s;
 }
 
 button {

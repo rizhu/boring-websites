@@ -4,6 +4,7 @@ Mistakes that already cost time. Add new ones at the top of the right section, w
 
 ## From building this project
 
+- **2026-12-29: mouse input to a background tab is very slow.** Each `Input.dispatchMouseEvent` took seconds, so two tests took 62 seconds and still passed. Call `Page.bringToFront` first. When the suite gets slower, look at the time of each test.
 - **2026-12-29: `display: none` does not keep a post quiet.** Instagram took the videos in hidden posts for fully on screen and played them with sound. A hidden element measures as 0 by 0 at the top left corner, which careless code counts as visible. Where hidden content can play, add `visibility: hidden`, which is inherited, and test with something that really plays.
 - **2026-12-29: the owner's Chrome loads the files in this folder as they are.** The popup reads them each time it opens, so a file that was broken for a minute during an edit showed up as an error in `chrome://extensions`. Check scripted edits with `node --check` before writing them, and break code on purpose only in a copy.
 - **2026-12-29: `overflow: hidden` does not stop the arrow keys.** Chrome 159 still scrolls a focused list with them. A test pressed the key before the reel had started playing and moved on.

@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- Explore, desktop. Structure copied from the owner's live page on 2026-12-29 with "Copy page layout";
+     where search results appear comes from Instagram's public scripts. See docs/sites/instagram.md.
+     Content is invented. -->
+<html lang="en">
+  <head><title>Instagram</title></head>
+  <body>
+    <div><div class="html-div"><div><section>
+      <main role="main"><div>
+        <div id="search-block" style="height: 40px"><div><div><div class="html-div"><div><div id="search-box" style="position: relative">
+          <input id="search-input" style="height: 40px">
+        </div></div></div></div></div></div>
+        <div class="html-div" style="height: 24px"></div>
+        <div id="posts"><div><div id="rows"></div></div><div id="loader"><div data-visualcompletion="loading-state" role="progressbar" style="height: 48px"></div></div></div>
+      </div></main>
+      <footer role="contentinfo">Footer</footer>
+    </section></div></div></div>
+    <script>
+      const SILENCE = `data:audio/wav;base64,${btoa('RIFF\x64\x1f\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x40\x1f\0\0' + '\x80'.repeat(8000))}`;
+      const TILE = `<div><div class="html-div tile" data-interactable="" style="height: 372px"><a href="/p/ABC123/">A stranger's post</a><div class="player"><video muted loop src="${SILENCE}"></video></div></div></div>`;
+      const rows = document.getElementById('rows');
+      window.loads = 0;
+      const load = () => {
+        if (window.loads >= 12) return;
+        window.loads += 1;
+        rows.insertAdjacentHTML('beforeend', `<div style="display: grid; grid-template-columns: repeat(4, 1fr)">${TILE.repeat(4)}</div>`);
+      };
+      load();
+      const loader = document.getElementById('loader');
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        load();
+        observer.unobserve(loader); // so that a loader still on screen loads again
+        observer.observe(loader);
+      });
+      observer.observe(loader);
+
+      // Results open beside the input, not among the posts.
+      document.getElementById('search-input').addEventListener('input', () => {
+        document.getElementById('results')?.remove();
+        document.getElementById('search-box').insertAdjacentHTML('beforeend',
+          '<div id="results" style="position: absolute; top: 44px"><div role="progressbar">Loading</div><a href="/some_user/" data-interactable="">some_user</a></div>');
+      });
+
+      // Instagram's way of choosing what plays, as in home.html: a box without a size counts as on
+      // screen, and only the box itself is asked whether it is hidden.
+      const onScreen = (el) => {
+        const { display, visibility } = getComputedStyle(el);
+        const { top, bottom } = el.getBoundingClientRect();
+        return display !== 'none' && visibility !== 'hidden' && bottom >= 0 && top <= innerHeight;
+      };
+      window.started = 0;
+      addEventListener('play', () => { window.started += 1; }, true);
+      setInterval(() => {
+        const player = [...document.querySelectorAll('.player')].find(onScreen);
+        for (const video of document.querySelectorAll('video')) if (!video.paused && video.parentElement !== player) video.pause();
+        if (player?.firstElementChild.paused) player.firstElementChild.play().catch(() => {});
+      }, 50);
+    </script>
+  </body>
+</html>

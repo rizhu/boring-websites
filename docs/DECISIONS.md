@@ -39,7 +39,7 @@ Each part's `on` limits hiding to the distracting pages, because sites reuse the
 
 Route changes come from the Navigation API's `currententrychange` event, which content scripts receive. **Rejected:** patching `history.pushState` (a content script's isolated world cannot) and polling the URL.
 
-A part may apply to every page if its selectors match nothing else. Instagram's do, because opening a post there changes the address while the feed stays underneath, and an address test would bring the suggestions back behind it. YouTube's do, because it changes the address before it swaps the page, and an address test would flash the feed. Such a part can set `expectedOn`, so that the popup still warns when it is missing from the page it belongs to.
+A part may apply to every page if its selectors match nothing else. Most of Instagram's do, because opening a post there changes the address while the feed stays underneath, and an address test would bring the suggestions back behind it. YouTube's do, because it changes the address before it swaps the page, and an address test would flash the feed. Instagram's `explore` does not: search results and profiles are too similar, so it goes by the exact address and accepts that its posts may flash while leaving the page. A part that applies everywhere can set `expectedOn`, so that the popup still warns when it is missing from the page it belongs to.
 
 ## 6. A switch and a pause, both behind a slow swipe and a wait
 

@@ -4,6 +4,7 @@
 |---|---|---|
 | `reels-tab` | every page | The "Reels" entry in the menu |
 | `suggested-posts` | every page, but it only matches on Home | Everything in the feed after "You're all caught up. You've seen all new posts from the past 3 days." |
+| `explore` | `/explore/` only | All posts on Explore. The search bar stays. |
 | `suggested-accounts` | every page, but it only matches beside the Home feed | The "Suggested for you" box in the right column |
 | `seen-stories` | every page, but it only matches on Home | People in the story row whose stories the owner has already seen |
 | `reels-arrows` | every page, but it only matches while watching a reel | The up and down arrows on the right |
@@ -42,6 +43,18 @@ Hiding the loader stops Instagram from loading more, as [instagram-feed-blocker]
 So the video of a hidden post counted as fully on screen, and played when no visible video was nearer to the middle. `visibility: hidden` is inherited, so with it Instagram sees the box as hidden. `intercept` also pauses anything that plays in a suggested post, for players that check in another way: the one for music on photo posts is not in the public scripts.
 
 Checked with those scripts on the live site, signed out: inside a post hidden by the old rule a box was reported as "entered, 100%", and with the new rule not at all.
+
+### explore
+
+| Order | Selector | Why |
+|---|---|---|
+| 1 | `main > div > div:has(> div + div > [role="progressbar"]):not(:has(input))` | The block with the posts, found by the loader that follows them |
+| 2 | `main > div > div:has(> div > div > div > div > [data-interactable]):not(:has(input))` | The same block, found by the nesting of the posts, in case the loader goes |
+
+- **Only at `/explore/`.** Search results (`/explore/search/`, `/explore/search/keyword/`), hashtags and places have addresses below it and must stay. So must profiles, which are grids too. The address therefore decides, not the markup.
+- **Search is protected by `:not(:has(input))`.** In Instagram's public scripts (2026-12-29), `PolarisSearchBoxContainer.next.react` passes `PolarisSearchResultsPopover` to `PolarisSearchBox`, which draws it beside the input. Results that open there are inside the search block. The other two ways of showing results are `Panel`, in the side menu, and `Page`, which goes to `/explore/search/`.
+- **Hidden posts must not play,** for the reasons under `suggested-posts`. Whether Explore uses the same player was not checked.
+- **Known gaps:** a post opened during a pause changes the address to `/p/...`, so the grid behind it stays visible until the post is closed. The grid may also flash while leaving Explore, if Instagram changes the address before the page.
 
 ### suggested-accounts
 
@@ -90,6 +103,22 @@ The list has `scroll-snap-type: y mandatory`. Instagram plays whichever reel is 
 | The variant `enable_scroll_animation`, which some accounts get | It sets `scroll-snap-type: none` on the list and moves `scrollTop` every frame. The CSS keeps snapping on with `!important`. |
 
 A reel repeats when it ends. No autoscroll was found.
+
+## Structure of Explore (owner's page, 2026-12-29)
+
+```
+main[role="main"] > div
+  div                                    40px, the search bar
+    div > div > div.html-div > div > div > input, div[role="button"]
+  div.html-div                           24px, empty
+  div                                    the block with the posts
+    div > div                            the rows
+      div                                one row, 372px
+        div ×4 > div.html-div[data-interactable]        one post each
+    div > div[role="progressbar"]        the loader
+```
+
+Signed out, `/explore/` is a different page, and search needs a login.
 
 ## Structure of a reel (owner's page, 2026-12-29)
 

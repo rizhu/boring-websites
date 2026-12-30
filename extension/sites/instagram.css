@@ -2,8 +2,8 @@
  * content.js lists the parts to hide on this page in <html data-boring-websites="...">.
  * Keep each selector list identical to the part's `selectors` in instagram.js.
  *
- * No notice is needed: the feed ends with Instagram's own "You're all caught up", and the box
- * beside it is not something anyone would look for.
+ * Only Explore needs a notice: the feed ends with Instagram's own "You're all caught up", and the
+ * other parts are not something anyone would look for.
  */
 html[data-boring-websites~="reels-tab"] :is(
   div[data-visualcompletion="ignore-dynamic"] > div:has(> span > div > a[href="/reels/"]),
@@ -21,6 +21,25 @@ html[data-boring-websites~="suggested-posts"] :is(
   /* Instagram asks each video, not the post around it, whether it is hidden. Only this is inherited;
      without it, it takes the videos for fully on screen and plays them. */
   visibility: hidden !important;
+}
+
+html[data-boring-websites~="explore"] :is(
+  main > div > div:has(> div + div > [role="progressbar"]):not(:has(input)),
+  main > div > div:has(> div > div > div > div > [data-interactable]):not(:has(input))
+) {
+  > * {
+    display: none !important;
+    visibility: hidden !important; /* so that videos do not play, as above */
+  }
+
+  &::before {
+    content: "Posts hidden by Boring Websites";
+    display: block;
+    padding: 32px 16px;
+    text-align: center;
+    font-size: 14px;
+    color: #808080; /* reads on both themes */
+  }
 }
 
 html[data-boring-websites~="suggested-accounts"] :is(

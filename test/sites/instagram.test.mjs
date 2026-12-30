@@ -188,7 +188,7 @@ test('a suggested post plays while hiding is off and stops when it is back on', 
   await finish(page);
 });
 
-test('all parts apply to every page', () => {
+test('all parts except Explore\'s apply to every page', () => {
   for (const pathname of ['/', '/direct/inbox/', '/p/ABC/']) {
     assert.deepEqual(globalThis.BP.partsAt(site, { pathname }).map(({ id }) => id), ['reels-tab', 'suggested-posts', 'suggested-accounts', 'seen-stories', 'reels-arrows', 'reels-queue'], pathname);
   }

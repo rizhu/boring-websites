@@ -1,16 +1,20 @@
 // What to hide on Instagram. Evidence and repair steps: docs/sites/instagram.md
 // The braces keep these names out of the popup's global scope, where all site files meet.
 {
-  // All parts match only their own markup, so they can stay on everywhere. They must: opening a
+  // Most parts match only their own markup, so they can stay on everywhere. They must: opening a
   // post or story changes the address while Home stays underneath.
   const everywhere = () => true;
+  // Search results, hashtags and places live below this address, and must stay.
+  const exploring = ({ pathname }) => /^\/explore\/?$/.test(pathname);
   const watchingReel = ({ pathname }) => /^\/reels\/[^/]+\/?$/.test(pathname);
 
   // Hidden posts must not play. The CSS already makes Instagram see them as hidden; this is for any
   // player that does not look, and for one that was playing when hiding came back on.
-  const silence = ({ target }) => {
-    if (target.closest('main div:has(img[src*="illo-confirm-refresh"]) ~ article')) target.pause();
+  const silence = (posts) => ({ target }) => {
+    if (target.closest(posts)) target.pause();
   };
+  const silenceSuggested = silence('main div:has(img[src*="illo-confirm-refresh"]) ~ article');
+  const silenceExplore = silence('main > div > div:not(:has(input))');
 
   // Nothing in the page says which reel is the current one, so mark the one in view for the CSS.
   function keepReelInView() {
@@ -97,7 +101,19 @@
           'main div:has(> article) > div > div > div:has(img[src*="illo-confirm-refresh"]) + div',
           'main div:has(img[src*="illo-confirm-refresh"]) + div:has(> [role="progressbar"])',
         ],
-        intercept: { play: silence, timeupdate: silence },
+        intercept: { play: silenceSuggested, timeupdate: silenceSuggested },
+      },
+      {
+        id: 'explore',
+        name: 'posts on Explore',
+        on: exploring,
+        // The block with the posts, found by the loader after them or by the posts' own nesting.
+        // The :not() keeps the search bar safe, whose results open inside its own block.
+        selectors: [
+          'main > div > div:has(> div + div > [role="progressbar"]):not(:has(input))',
+          'main > div > div:has(> div > div > div > div > [data-interactable]):not(:has(input))',
+        ],
+        intercept: { play: silenceExplore, timeupdate: silenceExplore },
       },
       {
         id: 'suggested-accounts',

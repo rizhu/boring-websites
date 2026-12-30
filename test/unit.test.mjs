@@ -1,18 +1,17 @@
+// Fast checks. The "wiring" tests cover every file in extension/sites, including future ones.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import '../extension/logic.js';
+import '../extension/core.js';
 
-const { DEFAULTS, FEED_SELECTORS, isHiding, isHomeFeed, pinnedPostPath } = globalThis.LNS;
-const extension = new URL('../extension/', import.meta.url);
+const project = new URL('../', import.meta.url);
+const extension = new URL('extension/', project);
 const read = (name) => readFileSync(new URL(name, extension), 'utf8');
 
-test('only the home feed counts as the feed', () => {
-  for (const path of ['/feed', '/feed/']) assert.equal(isHomeFeed(path), true, path);
-  for (const path of ['/', '/feed/update/urn:li:activity:1/', '/feedback/', '/messaging/', '/in/feed/']) {
-    assert.equal(isHomeFeed(path), false, path);
-  }
-});
+const ids = readdirSync(new URL('sites/', extension)).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
+for (const id of ids) await import(new URL(`sites/${id}.js`, extension));
+const { sites, DEFAULTS, isHiding } = globalThis.BP;
+const manifest = JSON.parse(read('manifest.json'));
 
 test('hides by default, not while paused or disabled', () => {
   assert.equal(isHiding(DEFAULTS, 1000), true);
@@ -21,34 +20,45 @@ test('hides by default, not while paused or disabled', () => {
   assert.equal(isHiding({ enabled: false, pausedUntil: 0 }, 1000), false);
 });
 
-test('pinned post links resolve to the post page, and only for real post URNs', () => {
-  assert.equal(
-    pinnedPostPath('?highlightedUpdateUrn=urn%3Ali%3Aactivity%3A7123&origin=NOTIFICATION'),
-    '/feed/update/urn:li:activity:7123/',
-  );
-  for (const search of ['', '?highlightedUpdateUrn=', '?highlightedUpdateUrn=urn:li:activity:1/../../x', '?highlightedUpdateUrn=//evil.example']) {
-    assert.equal(pinnedPostPath(search), null, search);
+test('wiring: each site file registers one site named after the file', () => {
+  assert.deepEqual(sites.map((site) => site.id), ids);
+});
+
+test('wiring: the manifest has one matching entry per site', () => {
+  const byMatch = (a, b) => a.matches[0].localeCompare(b.matches[0]);
+  const expected = sites.map(({ id, hosts }) => ({
+    matches: hosts.map((host) => `https://${host}/*`),
+    css: [`sites/${id}.css`],
+    js: ['core.js', `sites/${id}.js`, 'content.js'],
+    run_at: 'document_start',
+  }));
+  assert.deepEqual(manifest.content_scripts.toSorted(byMatch), expected.toSorted(byMatch));
+});
+
+test('wiring: the popup loads core.js, then every site, then popup.js', () => {
+  const scripts = [...read('popup.html').matchAll(/<script src="([^"]+)">/g)].map((m) => m[1]);
+  assert.equal(scripts[0], 'core.js');
+  assert.equal(scripts.at(-1), 'popup.js');
+  assert.deepEqual(scripts.slice(1, -1).toSorted(), ids.map((id) => `sites/${id}.js`).toSorted());
+});
+
+test('wiring: files named by the manifest exist', () => {
+  for (const file of [manifest.action.default_popup, ...Object.values(manifest.icons)]) {
+    assert.ok(existsSync(new URL(file, extension)), file);
   }
 });
 
-test('feed.css and logic.js use the same selectors', () => {
-  const css = read('feed.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  const lists = [...css.matchAll(/:is\(([\s\S]*?)\n\)/g)].map((m) => m[1].split(',').map((s) => s.trim()));
-  assert.equal(lists.length, 2);
-  for (const list of lists) assert.deepEqual(list, FEED_SELECTORS);
-});
+for (const site of sites) {
+  test(`wiring: ${site.id} has scoped CSS that uses its own selectors`, () => {
+    const css = read(`sites/${site.id}.css`).replace(/\/\*[\s\S]*?\*\//g, '').trim();
+    const [, list] = css.match(/^html\[data-be-productive="hide"\] :is\(([\s\S]*?)\n\) \{/) ?? [];
+    assert.ok(list, 'the CSS must start with html[data-be-productive="hide"] :is(...)');
+    assert.deepEqual(list.split(',').map((selector) => selector.trim()), site.selectors);
+  });
 
-test('the DOM probe checks the same selectors', () => {
-  const probe = readFileSync(new URL('../tools/probe-feed-dom.js', import.meta.url), 'utf8');
-  for (const selector of FEED_SELECTORS) assert.ok(probe.includes(`'${selector}'`), selector);
-});
-
-test('every file the manifest names exists', () => {
-  const manifest = JSON.parse(read('manifest.json'));
-  const files = [
-    manifest.action.default_popup,
-    ...Object.values(manifest.icons),
-    ...manifest.content_scripts.flatMap((entry) => [...entry.css, ...entry.js]),
-  ];
-  for (const file of files) assert.ok(existsSync(new URL(file, extension)), file);
-});
+  test(`wiring: ${site.id} has documentation and browser tests`, () => {
+    for (const file of [`docs/sites/${site.id}.md`, `test/sites/${site.id}.test.mjs`]) {
+      assert.ok(existsSync(new URL(file, project)), file);
+    }
+  });
+}

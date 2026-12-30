@@ -1,0 +1,24 @@
+/*
+ * content.js sets data-be-productive="hide" on <html>, and only on the home feed.
+ * The posts are hidden rather than the list around them, so the list can show a notice through
+ * ::before without inserting nodes that React does not know about.
+ * Keep the selector list identical to `selectors` in linkedin.js.
+ */
+html[data-be-productive="hide"] :is(
+  [data-testid="mainFeed"],
+  main section[aria-label="Primary content"] > [role="list"],
+  main .scaffold-finite-scroll
+) {
+  > * {
+    display: none !important;
+  }
+
+  &::before {
+    content: "Feed hidden by Be Productive";
+    display: block;
+    padding: 32px 16px;
+    text-align: center;
+    font-size: 14px;
+    opacity: 0.6;
+  }
+}

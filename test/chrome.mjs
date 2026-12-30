@@ -20,7 +20,7 @@ export async function waitFor(check, what, timeout = 5000) {
 }
 
 export async function launch(extensionPath) {
-  const profile = mkdtempSync(join(tmpdir(), 'linkedin-no-scroll-'));
+  const profile = mkdtempSync(join(tmpdir(), 'be-productive-'));
   const chrome = spawn(CHROME, [
     '--headless=new',
     '--remote-debugging-pipe',

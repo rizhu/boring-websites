@@ -1,34 +1,39 @@
 # Design decisions
 
-All made on 2026-12-29 unless dated otherwise. When you reverse one, edit it and say why.
+Choices that apply to every site. Site-specific ones are in `docs/sites/`. All made on 2026-12-29 unless dated otherwise. When you reverse one, edit it and say why.
 
-## 1. CSS hides the feed; JavaScript only sets one attribute
+## 1. One extension, one small set of files per site
 
-`content.js` writes `data-lns="hide"` on `<html>`, and `feed.css` does the rest. CSS keeps working while React re-renders the list, needs no scan of the page, and is undone by removing the attribute.
+The project began as "LinkedIn No Scroll". The owner then widened the goal to any site that mixes useful parts with doomscrolling, and wants it all in one extension.
+
+The core knows nothing about particular sites. Each site is a rules file and a CSS file, and each web page loads only its own. The manifest and popup list the sites by hand, because a build step or runtime script registration would cost more than two lines per site. The "wiring" unit tests catch a forgotten line.
+
+- **One switch per site.** Splitting a site into several switches waits until a real site needs it.
+- **Settings are stored per site,** so changing one never disturbs another.
+
+## 2. CSS hides content; JavaScript only sets one attribute
+
+`content.js` writes `data-be-productive="hide"` on `<html>`, and the site's CSS does the rest. CSS keeps working while the page re-renders, needs no scan of the page, and is undone by removing the attribute.
 
 - **An attribute, not a class,** because React rewrites `className` when it re-renders.
 - **Rejected: removing feed nodes.** React throws or restores them.
 - **Rejected: a MutationObserver over the whole page.** Several similar extensions do this. It runs constantly and invites feedback loops. The only observer here watches that single attribute on `<html>`.
 
-## 2. Hide the posts, keep the list element
+## 3. Hide the posts, keep the list element
 
-The rule targets the list's children, which leaves the list free to show "Feed hidden by LinkedIn No Scroll" through `::before`. The notice makes it clear that the page is not broken, without inserting a node into React's tree.
+The CSS targets the list's children, which leaves the list free to show "Feed hidden by Be Productive" through `::before`. The notice makes it clear that the page is not broken, without inserting a node the site's framework does not know about.
 
-`display: none` is intentional. [linkedin-feed-filter](https://github.com/rmanak/linkedin-feed-filter) found on the live site that LinkedIn loads more posts when the end of the list becomes visible, so a hidden list should also stop loading. Our fixture imitates this. Extensions that filter individual posts must avoid `display: none` for exactly that reason.
+`display: none` is intentional. Infinite scroll usually loads more when the end of the list becomes visible, so a hidden list should also stop loading. For LinkedIn, [linkedin-feed-filter](https://github.com/rmanak/linkedin-feed-filter) saw this on the live site, and our fixture imitates it.
 
-## 3. Hidden until proven otherwise
+## 4. Hidden until proven otherwise
 
-Reading storage is asynchronous. Until it answers, the feed is treated as hidden. With hiding off, the feed may appear a few milliseconds late. The other way round, it would flash on every visit, which is the thing the owner wants gone.
+Reading storage is asynchronous. Until it answers, content is treated as hidden. With hiding off, a feed may appear a few milliseconds late. The other way round, it would flash on every visit, which is the thing the owner wants gone.
 
-## 4. Only `/feed/`
+## 5. Each site says exactly which pages it affects
 
-The attribute is set only on the home feed, because the older layout's `.scaffold-finite-scroll` is also used by lists on other pages. Single posts at `/feed/update/...` stay readable because people reach them from messages and notifications.
+`hidesOn` limits hiding to the distracting pages, because sites reuse the same markup on useful ones.
 
 Route changes come from the Navigation API's `currententrychange` event, which content scripts receive. **Rejected:** patching `history.pushState` (a content script's isolated world cannot) and polling the URL.
-
-## 5. Notification links go to the post
-
-Some notifications open `/feed/?highlightedUpdateUrn=...`, the full feed with one post on top. With the feed hidden that is a dead end, so the extension opens `/feed/update/<urn>/`. The URN must match a strict pattern before it goes into a URL.
 
 ## 6. A switch plus timed pauses
 
@@ -46,16 +51,12 @@ The cost is no toolbar badge: a badge could not be kept correct when a pause end
 
 ## 8. Permissions: `storage` and `activeTab`
 
-`activeTab` lets the popup read the current tab's URL after a click, so it can explain why hiding is not working. It shows no install warning. **Rejected: `declarativeNetRequest`** to block feed requests. Another project does this, but it adds a second thing that breaks when LinkedIn changes, and decision 2 should already stop loading.
+`activeTab` lets the popup read the current tab's URL after a click, so it can explain why hiding is not working. It shows no install warning. **Rejected: `declarativeNetRequest`** to block feed requests. Another project does this, but it adds a second thing that breaks when a site changes, and decision 3 should already stop loading.
 
-## 9. "Start a post" is hidden with the feed
+## 9. Tests drive real Chrome without packages
 
-It sits inside the feed list. Keeping it would depend on its position (first child) or its English label, and both can change. A 5 minute pause covers posting. Revisit if the owner posts often.
+A small DevTools Protocol client (`test/chrome.mjs`) replaces Puppeteer. A fresh agent can run `npm test` straight away, and the owner's disk is nearly full. Fixtures are served at the sites' real URLs, so the manifest's match patterns are tested too.
 
-## 10. The LinkedIn News column stays
+## 10. Git, straight to master
 
-The owner asked for the feed to go, and the news box does not scroll endlessly. If they ask, the hook is `main aside[aria-label="Aside"]`.
-
-## 11. Tests drive real Chrome without packages
-
-A small DevTools Protocol client (`test/chrome.mjs`) replaces Puppeteer. A fresh agent can run `npm test` straight away, and the owner's disk is nearly full. Fixtures are served at real linkedin.com URLs, so the manifest's match patterns are tested too.
+The project started without version control at the owner's request. Later the same day the owner asked for git and allowed all agents to commit directly to `master`.

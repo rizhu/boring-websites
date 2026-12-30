@@ -1,27 +1,28 @@
-// Decides whether the feed should be hidden and records it as <html data-lns="hide">.
-// feed.css does the actual hiding. Nothing else in LinkedIn's DOM is touched.
+// Decides whether this page's distracting part should be hidden and records the answer as
+// <html data-be-productive="hide">. The site's CSS file does the hiding. Knows no site by name.
 (() => {
-  const { DEFAULTS, FEED_SELECTORS, isHomeFeed, isHiding, pinnedPostPath } = globalThis.LNS;
+  const { sites, DEFAULTS, isHiding } = globalThis.BP;
+  const [site] = sites; // the manifest loads exactly one site file per page
   const root = document.documentElement;
   const RECHECK_MS = 60_000;
 
-  let settings = null; // null until storage answers; the feed is hidden meanwhile so it never flashes
+  let settings = null; // null until storage answers; content is hidden meanwhile so it never flashes
   let recheck;
 
   // Must stay idempotent: the observer below calls it for this function's own writes.
   function apply() {
     const now = Date.now();
-    const hide = isHomeFeed(location.pathname) && (settings === null || isHiding(settings, now));
+    const hide = site.hidesOn(location) && (settings === null || isHiding(settings, now));
 
-    if (hide && root.dataset.lns !== 'hide') root.dataset.lns = 'hide';
-    if (!hide && 'lns' in root.dataset) delete root.dataset.lns;
+    if (hide && root.dataset.beProductive !== 'hide') root.dataset.beProductive = 'hide';
+    if (!hide && 'beProductive' in root.dataset) delete root.dataset.beProductive;
 
     if (hide && settings !== null) {
-      const post = pinnedPostPath(location.search);
-      if (post) location.replace(post);
+      const target = site.redirect?.(location);
+      if (target) location.replace(target);
     }
 
-    // Re-hide when a pause ends. Capped because timers stop while the computer sleeps.
+    // Hide again when a pause ends. Capped because timers stop while the computer sleeps.
     clearTimeout(recheck);
     if (settings?.enabled && settings.pausedUntil > now) {
       recheck = setTimeout(apply, Math.min(settings.pausedUntil - now, RECHECK_MS));
@@ -30,32 +31,30 @@
 
   apply();
 
-  chrome.storage.local.get(DEFAULTS).then((stored) => {
-    settings = stored;
+  chrome.storage.local.get({ [site.id]: DEFAULTS }).then((stored) => {
+    settings = stored[site.id];
     apply();
   });
 
   chrome.storage.local.onChanged.addListener((changes) => {
-    settings = { ...DEFAULTS, ...settings };
-    for (const key of Object.keys(DEFAULTS)) {
-      if (key in changes) settings[key] = changes[key].newValue ?? DEFAULTS[key];
-    }
+    if (!(site.id in changes)) return;
+    settings = changes[site.id].newValue ?? DEFAULTS;
     apply();
   });
 
-  // LinkedIn is a single-page app. This event covers pushState, replaceState and back/forward.
+  // Covers pushState, replaceState and back/forward in single-page apps.
   navigation.addEventListener('currententrychange', apply);
   document.addEventListener('visibilitychange', apply);
 
   // React can strip unknown attributes from <html> when it re-renders the document.
-  new MutationObserver(apply).observe(root, { attributeFilter: ['data-lns'] });
+  new MutationObserver(apply).observe(root, { attributeFilter: ['data-be-productive'] });
 
-  // The popup asks this so it can warn when LinkedIn's markup no longer matches.
+  // The popup asks this so it can warn when the site's markup no longer matches.
   chrome.runtime.onMessage.addListener((message, _sender, reply) => {
     if (message !== 'status') return;
     reply({
-      hiding: root.dataset.lns === 'hide',
-      feedFound: document.querySelector(FEED_SELECTORS.join(',')) !== null,
+      hiding: root.dataset.beProductive === 'hide',
+      found: document.querySelector(site.selectors.join(',')) !== null,
     });
   });
 })();

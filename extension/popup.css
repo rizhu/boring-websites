@@ -12,6 +12,12 @@ body {
   font: 14px/1.4 system-ui, sans-serif;
 }
 
+section + section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
 label {
   display: flex;
   justify-content: space-between;
@@ -52,7 +58,7 @@ p {
   margin: 8px 0 12px;
 }
 
-#pause {
+.pause {
   display: flex;
   gap: 8px;
 }
@@ -78,7 +84,7 @@ button:hover {
   outline-offset: 2px;
 }
 
-#warning {
+.warning {
   margin: 12px 0 0;
   color: var(--warn);
 }

@@ -1,11 +1,13 @@
 # Lessons
 
-Mistakes that already cost time. Add new ones at the top of the right section, with a date.
+Mistakes that already cost time. Add new ones at the top of the right section, with a date. Lessons about one site's markup go in `docs/sites/`.
 
 ## From building this project
 
-- **2026-12-29: a test passed against the wrong page.** Request handlers in `test/chrome.mjs` were not tied to their page, so the first page's handler answered for later ones. The older-layout test passed without ever loading that layout. Handlers now check the session, and `openFeed` asserts which fixture it received. When a test passes on the first try, break the code and check that it fails.
-- **2026-12-29: the live site could not be reached from an agent session.** The Mac was locked, so Apple Events to Chrome timed out (the first attempt hung for two minutes). macOS also blocks reading Chrome's profile folder and taking screenshots. Logged out, `/feed/` redirects to a login page. Ask the owner to run the probe, or use a browser tool they have connected. Put a short timeout on every `osascript` call.
+- **2026-12-29: renaming the project folder makes Chrome see a new extension.** An unpacked extension's id comes from its path, so the old install breaks and its settings are lost. Avoid moving the folder; if you must, tell the owner to remove the old entry and load the new one.
+- **2026-12-29: `minimum_chrome_version` was too low.** It said 111 while the popup's CSS used `light-dark()`, which needs 123. Check it when using a newer browser feature.
+- **2026-12-29: a test passed against the wrong page.** Request handlers in `test/chrome.mjs` were not tied to their page, so the first page's handler answered for later ones. The older-layout test passed without ever loading that layout. Handlers now check the session, and `open` in `test/harness.mjs` asserts which fixture it received. When a test passes on the first try, break the code and check that it fails.
+- **2026-12-29: live, logged-in sites could not be reached from an agent session.** The Mac was locked, so Apple Events to Chrome timed out (the first attempt hung for two minutes). macOS also blocked reading Chrome's profile folder and taking screenshots. Ask the owner to run the probe, or use a browser tool they have connected. Put a short timeout on every `osascript` call.
 - **2026-12-29: `Extensions.triggerAction` rejects page targets.** It needs the enclosing "tab" target, which `Target.getTargets` lists only with `filter: [{ type: 'tab' }]`.
 - **2026-12-29: `--load-extension` no longer works in branded Chrome** (since 137). Use `Extensions.loadUnpacked`, which requires both `--remote-debugging-pipe` and `--enable-unsafe-extension-debugging`. A debugging port is not enough.
 
@@ -13,9 +15,6 @@ Mistakes that already cost time. Add new ones at the top of the right section, w
 
 Read from their code, specs and issues on 2026-12-29. Not reproduced here unless stated.
 
-- **Class-based selectors died in late 2025.** LinkedIn moved to hashed class names, and extensions relying on `.scaffold-layout__main` or `.feed-shared-update-v2` stopped working ([news-feed-eradicator #362](https://github.com/jordwest/news-feed-eradicator/issues/362), [escapethealgorithm #32](https://github.com/nestolobo/escapethealgorithm/pull/32)). This is the most likely way for this extension to break.
-- **Do not match `componentkey*="MAIN_FEED"`.** Individual post cards contain it too, not only the list ([linkedin-filter #11](https://github.com/SimonDiff/linkedin-filter/pull/11)).
-- **Three rounds of fixes passed on a mock and failed on the real site** (same link), because the mock lacked wrapper elements the real page has. Build fixtures from a recorded structure, never from memory.
-- **Post wrappers carry an inline `display: contents`.** Overriding it needs `!important` ([linkedin-feed-filter](https://github.com/rmanak/linkedin-feed-filter)). The fixture reproduces this.
-- **LinkedIn scrolls `main#workspace`, not the window** (same source). `window.scrollY` tells you nothing there.
-- **English labels are fragile.** Text such as "Promoted" or "Start a post" depends on the interface language. The primary selector here uses no text; the second one does and is only a fallback.
+- **Class names are the first thing to break.** In late 2025 LinkedIn moved to hashed class names, and extensions relying on the old ones stopped working ([news-feed-eradicator #362](https://github.com/jordwest/news-feed-eradicator/issues/362), [escapethealgorithm #32](https://github.com/nestolobo/escapethealgorithm/pull/32)). A markup change is the most likely way for any site here to break.
+- **Three rounds of fixes passed on a mock and failed on the real site** ([linkedin-filter #11](https://github.com/SimonDiff/linkedin-filter/pull/11)), because the mock lacked wrapper elements the real page has. Build fixtures from a recorded structure, never from memory.
+- **Text labels are fragile.** They depend on the interface language. Use them only as a fallback.

@@ -1,46 +1,77 @@
-# LinkedIn No Scroll: agent guide
+# Be Productive: agent guide
 
-A Chrome extension that hides the LinkedIn **home feed** and nothing else. The owner wastes time scrolling it but needs messages, notifications, jobs and profiles, so breaking any of those is worse than briefly showing the feed.
+A Chrome extension for sites that are useful but also waste the owner's time. For each site it removes the doomscrolling part and keeps the rest working. LinkedIn is the first: its home feed is hidden, while messages, notifications, jobs and profiles stay.
 
-Plain Manifest V3. No build step, no dependencies, no `npm install`. The project is deliberately not in git (owner's request), so these docs are its only history.
+Breaking a useful part of a site is worse than briefly showing a feed. All sites live in this one extension; do not split it.
+
+Plain Manifest V3. No build step, no dependencies, no `npm install`.
 
 ## Where things are
 
 | Path | Role |
 |---|---|
 | `extension/` | The folder Chrome loads. Only shipped files go here. |
-| `extension/logic.js` | Pure rules and `FEED_SELECTORS`, shared by content script, popup and tests |
-| `extension/content.js` | Works out the state and writes `<html data-lns="hide">` |
-| `extension/feed.css` | Hides the feed and shows the notice while that attribute is set |
-| `extension/popup.*` | On/off switch, 5 and 15 minute pauses, warnings |
-| `test/` | `unit.test.mjs`, `e2e.test.mjs`, `chrome.mjs` (DevTools Protocol client), `fixtures/` |
-| `tools/` | `probe-feed-dom.js` (inspects the live page), `icon.svg` |
-| `docs/LINKEDIN_DOM.md` | Selectors, their evidence, and how to repair them |
-| `docs/DECISIONS.md` | Why it is built this way, and what was rejected |
+| `extension/core.js` | Site registry, default settings and the "is it hiding now" rule |
+| `extension/content.js` | Runs on every supported site. Works out the state and writes `<html data-be-productive="hide">` |
+| `extension/sites/<id>.js` | One site's rules: hosts, selectors, which pages, optional redirect |
+| `extension/sites/<id>.css` | Hides that site's content while the attribute is set |
+| `extension/popup.*` | One section per site: on/off switch, 5 and 15 minute pauses, warnings |
+| `test/unit.test.mjs` | Fast checks, including that every site is wired up completely |
+| `test/core.test.mjs` | Shared behaviour in real Chrome |
+| `test/sites/<id>.test.mjs` | One site's behaviour in real Chrome, using `test/fixtures/<id>/` |
+| `test/harness.mjs`, `test/chrome.mjs` | Browser test helpers, DevTools Protocol client |
+| `tools/probe-dom.js` | Describes a live page's structure without its content |
+| `docs/sites/<id>.md` | A site's markup, evidence, decisions and repair notes |
+| `docs/DECISIONS.md` | Why the extension is built this way, and what was rejected |
 | `docs/LESSONS.md` | Mistakes already made, here and in similar projects |
 
-State lives in `chrome.storage.local`: `enabled` (boolean) and `pausedUntil` (epoch ms, 0 for none). The flow is popup → storage → `content.js` in every open tab → attribute → CSS.
+`core.js`, `content.js` and `popup.js` must not mention any site by name.
+
+Settings live in `chrome.storage.local` as `{ <site id>: { enabled, pausedUntil } }`, with `pausedUntil` in epoch ms and 0 for none. The flow is popup → storage → `content.js` in every open tab → attribute → CSS.
 
 ## Commands
 
-- `npm test`: everything, about 6 seconds. Runs real headless Chrome with a throwaway profile and no network. It never touches the owner's browser.
+- `npm test`: everything, about 5 seconds. Runs real headless Chrome with throwaway profiles and no network. It never touches the owner's browser.
 - `npm run test:unit`: under a second.
 - `CHROME_PATH=/path/to/chrome npm test`: use another Chrome or Chromium.
 - Rebuild icons: `for s in 16 32 48 128; do magick -background none -density 384 tools/icon.svg -resize ${s}x${s} PNG32:extension/icons/$s.png; done`
 
-## Common tasks
+## Git
 
-- **"The feed is showing again."** LinkedIn probably changed its markup. Follow the repair steps in `docs/LINKEDIN_DOM.md`.
-- **Changing a selector.** Edit `logic.js`, both lists in `feed.css`, and `tools/probe-feed-dom.js`. A unit test fails if they differ. Update the fixture and the evidence table as well.
-- **After any edit.** The owner must click reload on `chrome://extensions` and then reload open LinkedIn tabs.
+The owner allows every agent to commit directly to `master`, without asking, branching or opening a pull request. Run `npm test` first, keep each commit to one change, and say why in the message. There is no remote; do not add or push to one unless asked.
+
+## Adding a site
+
+1. Agree on what is useful and what is not. Hide only the second part.
+2. Get the real structure: run `tools/probe-dom.js` on the live page. Do not write selectors from memory.
+3. Add `extension/sites/<id>.js` and `<id>.css`, using the LinkedIn pair as the pattern. The id becomes an HTML id and a storage key, so use lowercase letters and hyphens.
+4. Add an entry to `content_scripts` in `manifest.json` and a `<script>` line in `popup.html`.
+5. Add `docs/sites/<id>.md`, `test/fixtures/<id>/` and `test/sites/<id>.test.mjs`.
+6. Run `npm test`. The "wiring" tests name anything you missed.
+
+If a site needs something the core cannot do, extend the core for all sites and record it in `docs/DECISIONS.md`.
+
+## Repairing a site
+
+"The feed is showing again" usually means the site changed its markup.
+
+1. Rule out the simple causes: hiding is on, no pause is running, and the tab was reloaded after the extension was. The popup reports a stale tab or a missing feed when opened on the affected page.
+2. Run `tools/probe-dom.js` on the live page while the feed is visible. Without access to a logged-in browser, ask the owner to paste it into the DevTools console and send back the output, which contains no post text or names.
+3. Pick the feed from `likelyFeeds`: usually the most children, and by far the tallest. Prefer `data-testid`, then `role` with landmarks. Never use hashed class names such as `cvajv0`.
+4. Change the fixture to the new structure first and watch the tests fail. Then update the selectors in the site's `.js` and `.css`; a unit test keeps the two identical.
+5. Record the date and evidence in `docs/sites/<id>.md`, and drop selectors that are clearly dead.
 
 ## Rules
 
 - Read `docs/DECISIONS.md` before adding a permission, a service worker, a dependency or DOM insertion. Each was considered and left out for a stated reason.
-- Never select on LinkedIn's hashed class names such as `cvajv0`. They change with every build.
-- Passing tests do not prove the live site works, because the fixtures are copies. Say which of the two you checked.
+- Passing tests do not prove a live site works, because the fixtures are copies. Say which of the two you checked.
 - When you learn something the hard way, add it to `docs/LESSONS.md`. When you make or reverse a design choice, update `docs/DECISIONS.md`. Record dates and evidence.
+- After an edit, the owner must click reload on `chrome://extensions` and then reload the affected tabs. Tell them.
 
 ## Status
 
-2026-12-29, version 1.0.0: all tests pass in Chrome 159. **Not yet confirmed on a logged-in LinkedIn page.** The selectors come from other projects' live inspections (see `docs/LINKEDIN_DOM.md`). Update this line once someone confirms it.
+| Site | Tests | Confirmed on the live site |
+|---|---|---|
+| LinkedIn | pass in Chrome 159, 2026-12-29 | **not yet**; selectors come from other projects' live inspections |
+
+Update this table once someone confirms a site.

@@ -2,22 +2,27 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>LinkedIn No Scroll</title>
+    <title>Be Productive</title>
     <link rel="stylesheet" href="popup.css">
   </head>
   <body>
-    <label>
-      Hide LinkedIn feed
-      <input type="checkbox" role="switch" id="enabled" autofocus>
-    </label>
-    <p id="status" role="status"></p>
-    <div id="pause">
-      <button type="button" data-minutes="5">Show for 5 min</button>
-      <button type="button" data-minutes="15">Show for 15 min</button>
-    </div>
-    <button type="button" id="resume">Hide it now</button>
-    <p id="warning" role="alert" hidden></p>
-    <script src="logic.js"></script>
+    <template id="site">
+      <section>
+        <label>
+          <span class="name"></span>
+          <input type="checkbox" role="switch">
+        </label>
+        <p class="status" role="status"></p>
+        <div class="pause">
+          <button type="button" data-minutes="5">Show for 5 min</button>
+          <button type="button" data-minutes="15">Show for 15 min</button>
+        </div>
+        <button type="button" class="resume">Hide it now</button>
+        <p class="warning" role="alert" hidden></p>
+      </section>
+    </template>
+    <script src="core.js"></script>
+    <script src="sites/linkedin.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

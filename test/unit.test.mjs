@@ -51,9 +51,12 @@ test('wiring: files named by the manifest exist', () => {
 for (const site of sites) {
   test(`wiring: ${site.id} has scoped CSS that uses its own selectors`, () => {
     const css = read(`sites/${site.id}.css`).replace(/\/\*[\s\S]*?\*\//g, '').trim();
-    const [, list] = css.match(/^html\[data-be-productive="hide"\] :is\(([\s\S]*?)\n\) \{/) ?? [];
-    assert.ok(list, 'the CSS must start with html[data-be-productive="hide"] :is(...)');
-    assert.deepEqual(list.split(',').map((selector) => selector.trim()), site.selectors);
+    // One rule per part, one selector per line. Any other top-level rule would hide things always.
+    const rules = [...css.matchAll(/^html\[data-be-productive~="([^"]+)"\] :is\(\n([\s\S]*?)\n\) \{$/gm)];
+    const topLevel = css.split('\n').filter((line) => /^[^\s})]/.test(line));
+    assert.equal(topLevel.length, rules.length, 'every rule must start with html[data-be-productive~="<part>"] :is(');
+    const inCss = rules.map(([, id, list]) => [id, list.split(',\n').map((selector) => selector.trim())]);
+    assert.deepEqual(Object.fromEntries(inCss), Object.fromEntries(site.parts.map((part) => [part.id, part.selectors])));
   });
 
   test(`wiring: ${site.id} has documentation and browser tests`, () => {

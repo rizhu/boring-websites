@@ -1,10 +1,11 @@
 /*
- * content.js sets data-be-productive="hide" on <html>, and only on the home feed.
- * The posts are hidden rather than the list around them, so the list can show a notice through
- * ::before without inserting nodes that React does not know about.
- * Keep the selector list identical to `selectors` in linkedin.js.
+ * content.js lists the parts to hide on this page in <html data-be-productive="...">.
+ * Keep each selector list identical to the part's `selectors` in linkedin.js.
+ *
+ * Endless lists: hide the items, not the list, so the list can show a notice through ::before
+ * without inserting nodes that React does not know about.
  */
-html[data-be-productive="hide"] :is(
+html[data-be-productive~="feed"] :is(
   [data-testid="mainFeed"],
   main section[aria-label="Primary content"] > [role="list"],
   main .scaffold-finite-scroll
@@ -21,4 +22,38 @@ html[data-be-productive="hide"] :is(
     font-size: 14px;
     opacity: 0.6;
   }
+}
+
+html[data-be-productive~="suggestions"] :is(
+  [data-sdui-screen$="mynetwork.Grow"]:not(:has([componentkey="pending-invitations-preview"], a[href*="/invitation-manager"]))
+) {
+  > * {
+    display: none !important;
+  }
+
+  &::before {
+    content: "Suggestions hidden by Be Productive";
+    display: block;
+    padding: 32px 16px;
+    text-align: center;
+    font-size: 14px;
+    opacity: 0.6;
+  }
+}
+
+/* Side boxes: hide the whole box. */
+html[data-be-productive~="games"] :is(
+  aside > div > div > div:has(#feedRightNavGamesComponentRef),
+  section ~ aside div:has(> div > div > a[href*="/games/"]),
+  #games-entrypoints-module
+) {
+  display: none !important;
+}
+
+html[data-be-productive~="follow"] :is(
+  section ~ aside > div > div > div:has(a[href*="/mynetwork/discover-hub"]),
+  section ~ aside div:has(> div > a[href*="/mynetwork/discover-hub"]),
+  .feed-follows-module
+) {
+  display: none !important;
 }

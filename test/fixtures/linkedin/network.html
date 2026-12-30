@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- My Network. Suggestions structure recorded live on 2026-11-23, invitations on or before
+     2026-12-13, by different projects; see docs/sites/linkedin.md. Content is invented. -->
+<html lang="en">
+  <head><title>Grow | LinkedIn</title></head>
+  <body>
+    <main id="workspace" style="height: 800px; overflow: auto">
+      <aside aria-label="Sidebar"><div><div><div id="manage-card"><p>Manage my network</p></div></div></div></aside>
+      <section aria-label="Primary content">
+        <section id="invitations" componentkey="pending-invitations-preview">
+          <h2>Invitations</h2><a href="/mynetwork/invitation-manager/">Show all</a>
+          <div role="list"><div data-display-contents="true" style="display: contents">
+            <div role="listitem"><a href="/in/recruiter/">A recruiter</a><button>Accept</button></div>
+          </div></div>
+        </section>
+        <section id="people-module" componentkey="auto-component-1"><h2>People you may know from Example</h2></section>
+        <div data-sdui-screen="com.linkedin.sdui.flagshipnav.mynetwork.Grow">
+          <h2>Suggestions for you</h2>
+          <div role="list" style="display: grid; grid-template-columns: repeat(3, 1fr)">
+            <div data-display-contents="true" style="display: contents" class="suggestion">
+              <div role="listitem" style="height: 300px"><a href="/in/one/"><p>Person One</p></a><button>Connect</button></div>
+            </div>
+            <div class="sentinel" style="min-height: 1px"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      window.loads = 0;
+      const sentinel = document.querySelector('.sentinel');
+      new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting || window.loads >= 20) return;
+        window.loads += 1;
+        sentinel.before(sentinel.previousElementSibling.cloneNode(true));
+      }).observe(sentinel);
+    </script>
+  </body>
+</html>

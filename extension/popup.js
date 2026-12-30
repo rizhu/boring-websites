@@ -1,4 +1,4 @@
-const { sites, DEFAULTS, isHiding } = globalThis.BP;
+const { sites, DEFAULTS, isHiding, partsAt } = globalThis.BP;
 
 function addSection(site) {
   const template = document.getElementById('site');
@@ -45,13 +45,13 @@ async function checkCurrentTab() {
   const site = sites.find(({ hosts }) => hosts.includes(url.host));
   if (!site) return;
   document.querySelector(`#${site.id} input`).focus();
-  if (!site.hidesOn(url)) return;
+  if (partsAt(site, url).length === 0) return;
 
   let text = '';
   try {
-    const { hiding, found } = await chrome.tabs.sendMessage(tab.id, 'status');
-    if (hiding && !found) {
-      text = `Can't find the ${site.label} on this page. The site may have changed its layout; see docs/sites/${site.id}.md.`;
+    const { hiding, missing } = await chrome.tabs.sendMessage(tab.id, 'status');
+    if (hiding && missing.length > 0) {
+      text = `Can't find the ${missing.join(' or ')} on this page. The site may have changed its layout; see docs/sites/${site.id}.md.`;
     }
   } catch {
     text = 'Reload this tab to apply the extension.';

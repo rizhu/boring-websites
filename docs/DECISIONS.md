@@ -8,20 +8,21 @@ The project began as "LinkedIn No Scroll". The owner then widened the goal to an
 
 The core knows nothing about particular sites. Each site is a rules file and a CSS file, and each web page loads only its own. The manifest and popup list the sites by hand, because a build step or runtime script registration would cost more than two lines per site. The "wiring" unit tests catch a forgotten line.
 
-- **One switch per site.** Splitting a site into several switches waits until a real site needs it.
+- **A site is a list of parts.** Each part has its own pages and selectors, for example LinkedIn's `feed` and `suggestions`. Added when the owner asked for three more things to go, on two different pages.
+- **Still one switch per site.** The owner asked for those things to be removed, not for separate controls. Give parts their own switches only when the owner wants to keep one of them.
 - **Settings are stored per site,** so changing one never disturbs another.
 
 ## 2. CSS hides content; JavaScript only sets one attribute
 
-`content.js` writes `data-be-productive="hide"` on `<html>`, and the site's CSS does the rest. CSS keeps working while the page re-renders, needs no scan of the page, and is undone by removing the attribute.
+`content.js` lists the parts to hide in `data-be-productive` on `<html>`, and the site's CSS does the rest. CSS keeps working while the page re-renders, needs no scan of the page, and is undone by removing the attribute.
 
 - **An attribute, not a class,** because React rewrites `className` when it re-renders.
 - **Rejected: removing feed nodes.** React throws or restores them.
-- **Rejected: a MutationObserver over the whole page.** Several similar extensions do this. It runs constantly and invites feedback loops. The only observer here watches that single attribute on `<html>`.
+- **Rejected: a MutationObserver over the whole page,** including to find boxes by their heading text. Several similar extensions do this. It runs constantly, depends on the interface language and invites feedback loops. `:has()` with link addresses and component ids has been enough. The only observer here watches that single attribute on `<html>`.
 
-## 3. Hide the posts, keep the list element
+## 3. For endless lists, hide the items and keep the list element
 
-The CSS targets the list's children, which leaves the list free to show "Feed hidden by Be Productive" through `::before`. The notice makes it clear that the page is not broken, without inserting a node the site's framework does not know about.
+Side boxes are hidden whole. For endless lists the CSS targets the list's children, which leaves the list free to show "Feed hidden by Be Productive" through `::before`. The notice makes it clear that the page is not broken, without inserting a node the site's framework does not know about.
 
 `display: none` is intentional. Infinite scroll usually loads more when the end of the list becomes visible, so a hidden list should also stop loading. For LinkedIn, [linkedin-feed-filter](https://github.com/rmanak/linkedin-feed-filter) saw this on the live site, and our fixture imitates it.
 
@@ -31,7 +32,7 @@ Reading storage is asynchronous. Until it answers, content is treated as hidden.
 
 ## 5. Each site says exactly which pages it affects
 
-`hidesOn` limits hiding to the distracting pages, because sites reuse the same markup on useful ones.
+Each part's `on` limits hiding to the distracting pages, because sites reuse the same markup on useful ones.
 
 Route changes come from the Navigation API's `currententrychange` event, which content scripts receive. **Rejected:** patching `history.pushState` (a content script's isolated world cannot) and polling the URL.
 
@@ -57,6 +58,10 @@ The cost is no toolbar badge: a badge could not be kept correct when a pause end
 
 A small DevTools Protocol client (`test/chrome.mjs`) replaces Puppeteer. A fresh agent can run `npm test` straight away, and the owner's disk is nearly full. Fixtures are served at the sites' real URLs, so the manifest's match patterns are tested too.
 
-## 10. Git, straight to master
+## 10. When unsure, show rather than hide useful things
+
+A selector that might catch something useful gets a guard that turns it off, and the popup then reports the part as missing. A visible distraction is a nuisance the owner will notice; a hidden invitation is a loss they will not.
+
+## 11. Git, straight to master
 
 The project started without version control at the owner's request. Later the same day the owner asked for git and allowed all agents to commit directly to `master`.

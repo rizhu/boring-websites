@@ -1,10 +1,19 @@
 # LinkedIn
 
-Hidden: the home feed at `/feed/`. Everything else stays. To repair the selectors, follow "Repairing a site" in `AGENTS.md`.
+| Part | Page | What it is |
+|---|---|---|
+| `feed` | `/feed/` | The home feed |
+| `games` | `/feed/` | "LinkedIn Puzzle Games" box on the right |
+| `follow` | `/feed/` | "Add to your feed" box on the right |
+| `suggestions` | `/mynetwork/grow/` | The "Suggestions for you" people list that never ends |
+
+Everything else stays. To repair the selectors, follow "Repairing a site" in `AGENTS.md`.
 
 ## Selectors in use
 
-LinkedIn changes its markup without notice. Check the dates before trusting this.
+LinkedIn changes its markup without notice. Check the dates before trusting this. This project has not confirmed any of them on a logged-in page itself (as of 2026-12-29).
+
+### feed
 
 | Order | Selector | Evidence |
 |---|---|---|
@@ -12,9 +21,33 @@ LinkedIn changes its markup without notice. Check the dates before trusting this
 | 2 | `main section[aria-label="Primary content"] > [role="list"]` | Same element by structure, inspected live on 2026-12-16. The label is English only. |
 | 3 | `main .scaffold-finite-scroll` | Layout before late 2025. Unknown whether anyone still gets it; harmless if not. |
 
-This project has not confirmed them on a logged-in page itself (as of 2026-12-29).
+### games
 
-## Structure (2026-12-16)
+| Order | Selector | Evidence |
+|---|---|---|
+| 1 | `aside > div > div > div:has(#feedRightNavGamesComponentRef)` | Seen live on 2026-11-23 by [tweaks-for-linkedin](https://github.com/VatslauX/tweaks-for-linkedin). [linkedin-focus](https://github.com/jjarndt/linkedin-focus) uses the same name as a `componentkey`, updated 2026-12-29. |
+| 2 | `section ~ aside div:has(> div > div > a[href*="/games/"])` | Same nesting in [shbernal/linkedin-feed-blocker](https://github.com/shbernal/linkedin-feed-blocker), updated 2026-12-13 |
+| 3 | `#games-entrypoints-module` | Older layout, from [stop-linkedin-slop](https://github.com/mainarthur/stop-linkedin-slop). It sits inside the News module there, and News must stay. |
+
+### follow
+
+| Order | Selector | Evidence |
+|---|---|---|
+| 1 | `section ~ aside > div > div > div:has(a[href*="/mynetwork/discover-hub"])` | Seen live on 2026-11-23 by tweaks-for-linkedin |
+| 2 | `section ~ aside div:has(> div > a[href*="/mynetwork/discover-hub"])` | Same nesting in shbernal/linkedin-feed-blocker |
+| 3 | `.feed-follows-module` | Older layout, from stop-linkedin-slop |
+
+`section ~ aside` means the right column, because the left one comes before the feed. It needs no language-dependent label.
+
+### suggestions
+
+| Order | Selector | Evidence |
+|---|---|---|
+| 1 | `[data-sdui-screen$="mynetwork.Grow"]`, unless it contains invitations | Seen live on 2026-11-23 by tweaks-for-linkedin, on an account with no pending invitations |
+
+This is the least certain part. Nobody recorded the invitations and this container on the same page, so the selector gives up if it finds either `componentkey="pending-invitations-preview"` (live-tested by shbernal/linkedin-feed-blocker) or a link to the invitation manager inside. The popup then says it "can't find the endless suggestions". If that happens, run the probe: `namedElements` shows how the two are nested.
+
+## Structure of Home (2026-11-23 to 2026-12-16)
 
 ```
 main#workspace                                   the scrolling element
@@ -24,17 +57,33 @@ main#workspace                                   the scrolling element
       div[data-lazy-mount-id]                    one per item, inline display: contents
         ... div[role=listitem]                   "Start a post", sort bar, or a post
       div                                        empty; more posts load when it is visible
-  aside[aria-label="Aside"]                      LinkedIn News, stays visible
+  aside[aria-label="Aside"]
+    div > div                                    top group
+      div                                        games, holds #feedRightNavGamesComponentRef
+      div (inline display: contents)             "Add to your feed", links to /mynetwork/discover-hub/
+    div > div (sticky)                           ad and site footer
 ```
 
-The exact nesting around the two asides was not recorded.
+Where LinkedIn News sits in the right column was not recorded, so its place in the fixture is a guess.
+
+## Structure of My Network (2026-11-23)
+
+```
+section                                          the main column
+  section[componentkey="pending-invitations-preview"]
+  section[componentkey^="auto-component-"]       "People you may know from ...", a puzzle, Premium
+  div[data-sdui-screen$="mynetwork.Grow"]
+    div[role=list] > div[data-display-contents] > div[role=listitem]     one person each
+```
 
 ## Decisions
 
 - **Only `/feed/`.** The older layout's `.scaffold-finite-scroll` is also used by lists on other pages. Single posts at `/feed/update/...` stay readable because people reach them from messages and notifications.
 - **Notification links go to the post.** Some open `/feed/?highlightedUpdateUrn=...`, the full feed with one post on top. With the feed hidden that is a dead end, so the extension opens `/feed/update/<urn>/`. The URN must match a strict pattern before it goes into a URL.
 - **"Start a post" is hidden with the feed.** It sits inside the feed list. Keeping it would depend on its position (first child) or its English label, and both can change. A 5 minute pause covers posting. Revisit if the owner posts often.
-- **LinkedIn News stays.** The owner asked for the feed to go, and the news box does not scroll endlessly. If they ask, the hook is `main aside[aria-label="Aside"]`.
+- **LinkedIn News stays.** The owner listed what should go, and News was not on the list.
+- **Only the endless list goes from My Network.** The short modules above it ("People you may know from ...", a puzzle card) were not on the list either. Their hook is `section[componentkey="pending-invitations-preview"] ~ section`.
+- **The other My Network tabs are untouched,** including the invitation manager.
 
 ## Traps
 

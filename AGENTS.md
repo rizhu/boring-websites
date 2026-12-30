@@ -1,6 +1,6 @@
 # Be Productive: agent guide
 
-A Chrome extension for sites that are useful but also waste the owner's time. For each site it removes the doomscrolling part and keeps the rest working. LinkedIn is the first: its home feed is hidden, while messages, notifications, jobs and profiles stay.
+A Chrome extension for sites that are useful but also waste the owner's time. For each site it removes the doomscrolling part and keeps the rest working. LinkedIn is the first: its home feed, puzzle games, "Add to your feed" box and endless people suggestions are hidden, while messages, invitations, notifications, jobs and profiles stay.
 
 Breaking a useful part of a site is worse than briefly showing a feed. All sites live in this one extension; do not split it.
 
@@ -11,10 +11,10 @@ Plain Manifest V3. No build step, no dependencies, no `npm install`.
 | Path | Role |
 |---|---|
 | `extension/` | The folder Chrome loads. Only shipped files go here. |
-| `extension/core.js` | Site registry, default settings and the "is it hiding now" rule |
-| `extension/content.js` | Runs on every supported site. Works out the state and writes `<html data-be-productive="hide">` |
-| `extension/sites/<id>.js` | One site's rules: hosts, selectors, which pages, optional redirect |
-| `extension/sites/<id>.css` | Hides that site's content while the attribute is set |
+| `extension/core.js` | Site registry, default settings, the "is it hiding now" rule and the "which parts are on this page" rule |
+| `extension/content.js` | Runs on every supported site. Works out the state and lists the parts to hide in `<html data-be-productive="feed games">` |
+| `extension/sites/<id>.js` | One site's rules: hosts, an optional redirect, and its parts (each with an id, a page test and selectors) |
+| `extension/sites/<id>.css` | One rule per part, active while the attribute lists that part |
 | `extension/popup.*` | One section per site: on/off switch, 5 and 15 minute pauses, warnings |
 | `test/unit.test.mjs` | Fast checks, including that every site is wired up completely |
 | `test/core.test.mjs` | Shared behaviour in real Chrome |
@@ -51,14 +51,18 @@ The owner allows every agent to commit directly to `master`, without asking, bra
 
 If a site needs something the core cannot do, extend the core for all sites and record it in `docs/DECISIONS.md`.
 
+## Hiding one more thing on a site
+
+Add a part to the site's `.js` and a matching rule to its `.css`, then extend its fixture, tests and doc. Mark the part `optional` if the site does not always show it; the popup never warns about optional parts. If hiding the wrong element could cost the owner something useful, add a `:not()` guard and a test for it, as the LinkedIn `suggestions` part does for invitations.
+
 ## Repairing a site
 
 "The feed is showing again" usually means the site changed its markup.
 
 1. Rule out the simple causes: hiding is on, no pause is running, and the tab was reloaded after the extension was. The popup reports a stale tab or a missing feed when opened on the affected page.
 2. Run `tools/probe-dom.js` on the live page while the feed is visible. Without access to a logged-in browser, ask the owner to paste it into the DevTools console and send back the output, which contains no post text or names.
-3. Pick the feed from `likelyFeeds`: usually the most children, and by far the tallest. Prefer `data-testid`, then `role` with landmarks. Never use hashed class names such as `cvajv0`.
-4. Change the fixture to the new structure first and watch the tests fail. Then update the selectors in the site's `.js` and `.css`; a unit test keeps the two identical.
+3. Pick a feed from `likelyFeeds`: usually the most children, and by far the tallest. For a box, look through `namedElements`. Prefer `data-testid`, then `role` with landmarks. Never use hashed class names such as `cvajv0`.
+4. Change the fixture to the new structure first and watch the tests fail. Then update the part's selectors in the site's `.js` and `.css`; a unit test keeps the two identical.
 5. Record the date and evidence in `docs/sites/<id>.md`, and drop selectors that are clearly dead.
 
 ## Rules
@@ -72,6 +76,6 @@ If a site needs something the core cannot do, extend the core for all sites and 
 
 | Site | Tests | Confirmed on the live site |
 |---|---|---|
-| LinkedIn | pass in Chrome 159, 2026-12-29 | **not yet**; selectors come from other projects' live inspections |
+| LinkedIn, all four parts | pass in Chrome 159, 2026-12-29 | **not yet**; selectors come from other projects' live inspections |
 
 Update this table once someone confirms a site.

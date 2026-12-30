@@ -70,14 +70,18 @@ test('content hides itself again when a pause runs out', async () => {
   await finish(page);
 });
 
-test('follows single-page navigation', async () => {
+test('hides each page\'s own parts while following single-page navigation', async () => {
   const page = await openFeed();
   await page.eval(`history.pushState({}, '', '/messaging/')`);
   await becomes(page, POST, 'visible');
   await page.eval(`history.pushState({}, '', '/feed/')`);
   await becomes(page, POST, 'hidden');
-  await page.eval('history.back()');
+  assert.equal(await page.eval('document.documentElement.dataset.beProductive'), 'feed games follow');
+  await page.eval(`history.pushState({}, '', '/mynetwork/grow/')`);
   await becomes(page, POST, 'visible');
+  assert.equal(await page.eval('document.documentElement.dataset.beProductive'), 'suggestions');
+  await page.eval('history.go(-2)');
+  await waitFor(() => page.eval(`!('beProductive' in document.documentElement.dataset)`), 'nothing to be hidden');
   await finish(page);
 });
 
@@ -101,7 +105,7 @@ test('the popup warns only when the content cannot be found', async () => {
   assert.equal(await warningOn(known), '');
   await finish(known);
   const unknown = await openFeed(redesigned);
-  assert.match(await warningOn(unknown), /Can't find the LinkedIn feed.*docs\/sites\/linkedin\.md/);
+  assert.match(await warningOn(unknown), /Can't find the home feed on.*docs\/sites\/linkedin\.md/);
   await finish(unknown);
 });
 

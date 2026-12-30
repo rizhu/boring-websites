@@ -10,4 +10,9 @@ globalThis.BP = {
   isHiding({ enabled, pausedUntil }, now) {
     return enabled && now >= pausedUntil;
   },
+
+  // The parts of a site to hide at a location. Accepts `location` or a URL.
+  partsAt(site, location) {
+    return site.parts.filter((part) => part.on(location));
+  },
 };

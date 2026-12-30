@@ -4,7 +4,7 @@ Some sites are useful and also eat your day. This Chrome extension removes the e
 
 | Site | Hidden | Still works |
 |---|---|---|
-| LinkedIn | Home feed | Messages, notifications, jobs, search, profiles, single posts |
+| LinkedIn | Home: the feed, puzzle games and "Add to your feed". My Network: the endless "Suggestions for you" | Messages, invitations, notifications, jobs, search, profiles, single posts, LinkedIn News |
 
 ## Install
 
@@ -19,7 +19,7 @@ Chrome loads the extension from this folder. If you move or rename it, load it a
 Click the toolbar icon, or press **Option+Shift+P** (Alt+Shift+P on Windows and Linux). Each site has its own controls:
 
 - The switch turns hiding on or off until you change it.
-- **Show for 5 min / 15 min** shows the feed, then hides it again automatically.
+- **Show for 5 min / 15 min** shows everything, then hides it again automatically.
 
 Changes apply to open tabs immediately.
 

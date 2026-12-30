@@ -4,6 +4,9 @@ Mistakes that already cost time. Add new ones at the top of the right section, w
 
 ## From building this project
 
+- **2026-12-29: overlapping selectors hide dead ones.** With several selectors per part, deleting one broke no test because another still matched. Give each selector a fixture variant that only it can match, then delete it and check that a test fails.
+- **2026-12-29: Chrome refuses JavaScript through AppleScript** unless "Allow JavaScript from Apple Events" is on in View > Developer. It is off on the owner's machine. That is a security setting, so ask instead of switching it on.
+- **2026-12-29: top-level `const` in site files would collide.** Classic scripts in the popup share one global scope, so site files wrap their helpers in braces.
 - **2026-12-29: renaming the project folder makes Chrome see a new extension.** An unpacked extension's id comes from its path, so the old install breaks and its settings are lost. Avoid moving the folder; if you must, tell the owner to remove the old entry and load the new one.
 - **2026-12-29: `minimum_chrome_version` was too low.** It said 111 while the popup's CSS used `light-dark()`, which needs 123. Check it when using a newer browser feature.
 - **2026-12-29: a test passed against the wrong page.** Request handlers in `test/chrome.mjs` were not tied to their page, so the first page's handler answered for later ones. The older-layout test passed without ever loading that layout. Handlers now check the session, and `open` in `test/harness.mjs` asserts which fixture it received. When a test passes on the first try, break the code and check that it fails.
@@ -18,3 +21,4 @@ Read from their code, specs and issues on 2026-12-29. Not reproduced here unless
 - **Class names are the first thing to break.** In late 2025 LinkedIn moved to hashed class names, and extensions relying on the old ones stopped working ([news-feed-eradicator #362](https://github.com/jordwest/news-feed-eradicator/issues/362), [escapethealgorithm #32](https://github.com/nestolobo/escapethealgorithm/pull/32)). A markup change is the most likely way for any site here to break.
 - **Three rounds of fixes passed on a mock and failed on the real site** ([linkedin-filter #11](https://github.com/SimonDiff/linkedin-filter/pull/11)), because the mock lacked wrapper elements the real page has. Build fixtures from a recorded structure, never from memory.
 - **Text labels are fragile.** They depend on the interface language. Use them only as a fallback.
+- **Growing a box outwards from its heading takes too much.** [PeaceBeStill](https://github.com/nascosto/PeaceBeStill) needed a long list of exceptions after hiding an advert also hid "Manage my network" and the site footer. Anchor on a component id or link address at a fixed depth instead.

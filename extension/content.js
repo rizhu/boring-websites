@@ -1,7 +1,7 @@
-// Decides whether this page's distracting part should be hidden and records the answer as
-// <html data-be-productive="hide">. The site's CSS file does the hiding. Knows no site by name.
+// Decides which distracting parts of this page to hide and lists their ids in
+// <html data-be-productive="...">. The site's CSS file does the hiding. Knows no site by name.
 (() => {
-  const { sites, DEFAULTS, isHiding } = globalThis.BP;
+  const { sites, DEFAULTS, isHiding, partsAt } = globalThis.BP;
   const [site] = sites; // the manifest loads exactly one site file per page
   const root = document.documentElement;
   const RECHECK_MS = 60_000;
@@ -12,12 +12,13 @@
   // Must stay idempotent: the observer below calls it for this function's own writes.
   function apply() {
     const now = Date.now();
-    const hide = site.hidesOn(location) && (settings === null || isHiding(settings, now));
+    const hiding = settings === null || isHiding(settings, now);
+    const parts = hiding ? partsAt(site, location).map(({ id }) => id).join(' ') : '';
 
-    if (hide && root.dataset.beProductive !== 'hide') root.dataset.beProductive = 'hide';
-    if (!hide && 'beProductive' in root.dataset) delete root.dataset.beProductive;
+    if (parts && root.dataset.beProductive !== parts) root.dataset.beProductive = parts;
+    if (!parts && 'beProductive' in root.dataset) delete root.dataset.beProductive;
 
-    if (hide && settings !== null) {
+    if (hiding && settings !== null) {
       const target = site.redirect?.(location);
       if (target) location.replace(target);
     }
@@ -52,9 +53,9 @@
   // The popup asks this so it can warn when the site's markup no longer matches.
   chrome.runtime.onMessage.addListener((message, _sender, reply) => {
     if (message !== 'status') return;
-    reply({
-      hiding: root.dataset.beProductive === 'hide',
-      found: document.querySelector(site.selectors.join(',')) !== null,
-    });
+    const missing = partsAt(site, location)
+      .filter(({ optional, selectors }) => !optional && !document.querySelector(selectors.join(',')))
+      .map(({ name }) => name);
+    reply({ hiding: 'beProductive' in root.dataset, missing });
   });
 })();

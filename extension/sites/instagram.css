@@ -2,7 +2,8 @@
  * content.js lists the parts to hide on this page in <html data-be-productive="...">.
  * Keep each selector list identical to the part's `selectors` in instagram.js.
  *
- * No notice is needed: the feed ends with Instagram's own "You're all caught up".
+ * No notice is needed: the feed ends with Instagram's own "You're all caught up", and the box
+ * beside it is not something anyone would look for.
  */
 html[data-be-productive~="reels-tab"] :is(
   div[data-visualcompletion="ignore-dynamic"] > div:has(> span > div > a[href="/reels/"]),
@@ -15,6 +16,12 @@ html[data-be-productive~="suggested-posts"] :is(
   main div:has(img[src*="illo-confirm-refresh"]) ~ article,
   main div:has(> article) > div > div > div:has(img[src*="illo-confirm-refresh"]) + div,
   main div:has(img[src*="illo-confirm-refresh"]) + div:has(> [role="progressbar"])
+) {
+  display: none !important;
+}
+
+html[data-be-productive~="suggested-accounts"] :is(
+  main > div > div + div > div > div:has(> div > div > div > a[href^="/explore/people/"])
 ) {
   display: none !important;
 }

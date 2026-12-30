@@ -4,12 +4,13 @@
 |---|---|---|
 | `reels-tab` | every page | The "Reels" entry in the menu |
 | `suggested-posts` | every page, but it only matches on Home | Everything in the feed after "You're all caught up. You've seen all new posts from the past 3 days." |
+| `suggested-accounts` | every page, but it only matches beside the Home feed | The "Suggested for you" box in the right column |
 
 Everything else stays. To repair the selectors, follow "Repairing a site" in `AGENTS.md`.
 
 ## Selectors in use
 
-All are built from the owner's live page, copied on 2026-12-29 (desktop, English). Not yet confirmed to work there.
+All are built from the owner's live page, copied on 2026-12-29 (desktop, English). A second copy that day, with hiding on, shows `reels-tab` and `suggested-posts` working there: the Reels entry, the "Suggested Posts" heading, the posts after it and the loader all have a height of 0. `suggested-accounts` is built from that second copy and not yet confirmed.
 
 ### reels-tab
 
@@ -28,7 +29,15 @@ All are built from the owner's live page, copied on 2026-12-29 (desktop, English
 | 2 | `main div:has(> article) > div > div > div:has(<picture>) + div` | The "Suggested Posts" heading, which sits inside that block. The exact depth matters: without it, the rule also hides the text "You're all caught up". |
 | 3 | `main div:has(<picture>) + div:has(> [role="progressbar"])` | The loader. Before the end-of-feed block appears it must stay, because it loads the followed posts. |
 
-[instagram-feed-blocker](https://github.com/shbernal/instagram-feed-blocker) reports that hiding the loader stops Instagram from loading more. We have not seen that ourselves. If the owner reports a slow or busy Home page, check this first.
+[instagram-feed-blocker](https://github.com/shbernal/instagram-feed-blocker) reports that hiding the loader stops Instagram from loading more. We have not seen that ourselves. If the owner reports a slow or busy Home page, check this first. The second copy had 54 hidden posts after the end-of-feed block. They may have loaded during a pause or before the tab was reloaded, or hiding the loader may not stop loading; the copy cannot tell which.
+
+### suggested-accounts
+
+| Selector | Why |
+|---|---|
+| `main > div > div + div > div > div:has(> div > div > div > a[href^="/explore/people/"])` | `div + div` is the column beside the feed. The "See all" link finds the box in any language, and the fixed depth keeps the rule to that box. |
+
+The same link inside the feed must not match, or it could hide a followed post. A test covers this.
 
 ## Structure of Home (owner's page, 2026-12-29)
 
@@ -51,16 +60,21 @@ div.html-div
               div.html-div ... h3                                  "Suggested Posts"
             article                                                suggested posts, without end
           div > div[role="progressbar"]                            the loader
-      div                                                          right column: "Suggested for you" accounts
+      div > div.html-div                                           right column, absent in narrow windows
+        div.html-div                                               the owner's account, 44px
+        div.html-div > div.html-div > div                          "Suggested for you", 351px
+          div.html-div > a[href="/explore/people/"]                its heading and "See all"
+          div.html-div                                             five accounts with "Follow"
+        div.html-div > div > nav                                   site links, 130px
     footer
 ```
 
 ## Decisions
 
 - **Suggested posts above the end stay.** The owner asked for the feed to end at "You're all caught up" and confirmed this on 2026-12-29.
-- **The accounts under "Suggested for you" on the right stay.** Not on the owner's list.
+- **The "Suggested for you" box on the right goes; the rest of that column stays.** It stayed at first because it was not on the owner's list. They asked for it to go later on 2026-12-29.
 - **Only the Reels tab goes, not reels.** People send reels in messages; they open at `/reels/<id>/` or `/reel/<id>/`. A profile's own tab is `/<user>/reels/`.
-- **Both parts apply to every page.** A post or story opened from Home changes the address while the feed stays underneath.
+- **All parts apply to every page.** A post or story opened from Home changes the address while the feed stays underneath.
 - **No notice.** Instagram's own message already explains why the feed ends.
 
 ## Traps

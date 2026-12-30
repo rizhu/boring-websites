@@ -1,7 +1,7 @@
 // What to hide on Instagram. Evidence and repair steps: docs/sites/instagram.md
 // The braces keep these names out of the popup's global scope, where all site files meet.
 {
-  // Both parts match only their own markup, so they can stay on everywhere. They must: opening a
+  // All parts match only their own markup, so they can stay on everywhere. They must: opening a
   // post or story changes the address while Home stays underneath.
   const everywhere = () => true;
 
@@ -33,6 +33,17 @@
           'main div:has(img[src*="illo-confirm-refresh"]) ~ article',
           'main div:has(> article) > div > div > div:has(img[src*="illo-confirm-refresh"]) + div',
           'main div:has(img[src*="illo-confirm-refresh"]) + div:has(> [role="progressbar"])',
+        ],
+      },
+      {
+        id: 'suggested-accounts',
+        name: '"Suggested for you" box',
+        on: everywhere,
+        optional: true, // narrow windows and other pages have no right column
+        // "div + div" is the column beside the feed. The box is found by its "See all" link, so the
+        // owner's account above it and the site links below it stay.
+        selectors: [
+          'main > div > div + div > div > div:has(> div > div > div > a[href^="/explore/people/"])',
         ],
       },
     ],

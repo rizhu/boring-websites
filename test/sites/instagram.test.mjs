@@ -49,10 +49,29 @@ test('the feed loads all followed posts, then ends at "You\'re all caught up"', 
   }
   assert.equal(await page.eval('loads'), 3, 'nothing loads after the end');
   assert.equal(await page.eval(`document.querySelectorAll('.followed').length`), 2);
-  for (const part of ['.followed', '.followed + .followed', '#caught-up', '#seen-all', '#end img', '#right-rail', '[data-pagelet=story_tray]', 'footer']) {
+  for (const part of ['.followed', '.followed + .followed', '#caught-up', '#seen-all', '#end img', '#right-column', '[data-pagelet=story_tray]', 'footer']) {
     assert.equal(await visible(page, part), true, part);
   }
   for (const part of ['#suggested-heading', '.suggested', '#loader']) assert.equal(await anyVisible(page, part), false, part);
+  await finish(page);
+});
+
+test('hides "Suggested for you" beside the feed and keeps the rest of that column', async () => {
+  const page = await ext.open(HOME, home);
+  assert.equal(await visible(page, '#suggested-accounts'), false);
+  for (const part of ['#own-account', '#site-links', '.followed']) assert.equal(await visible(page, part), true, part);
+  await page.eval(`history.pushState({}, '', '/p/ABC123/')`); // a post opened on top of Home
+  await pause(60);
+  assert.equal(await visible(page, '#suggested-accounts'), false);
+  await ext.store('instagram', { enabled: false });
+  await becomes(page, '#suggested-accounts', 'visible');
+  await finish(page);
+});
+
+test('a link to suggested accounts inside the feed hides no posts', async () => {
+  const link = '<div><div><div><a href="/explore/people/" role="link">See all</a></div></div></div>';
+  const page = await ext.open(HOME, home.replace("A friend\\'s post", `$&${link}`));
+  assert.equal(await visible(page, '.followed a[href="/explore/people/"]'), true);
   await finish(page);
 });
 
@@ -126,8 +145,8 @@ test('switching tabs does not move a feed that is still being read', async () =>
   await finish(page);
 });
 
-test('both parts apply to every page', () => {
+test('all parts apply to every page', () => {
   for (const pathname of ['/', '/direct/inbox/', '/p/ABC/']) {
-    assert.deepEqual(globalThis.BP.partsAt(site, { pathname }).map(({ id }) => id), ['reels-tab', 'suggested-posts'], pathname);
+    assert.deepEqual(globalThis.BP.partsAt(site, { pathname }).map(({ id }) => id), ['reels-tab', 'suggested-posts', 'suggested-accounts'], pathname);
   }
 });

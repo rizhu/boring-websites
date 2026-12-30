@@ -1,6 +1,6 @@
 # Be Productive: agent guide
 
-A Chrome extension for sites that are useful but also waste the owner's time. For each site it removes the doomscrolling part and keeps the rest working. LinkedIn is the first: its home feed, puzzle games, "Add to your feed" box and endless people suggestions are hidden, while messages, invitations, notifications, jobs and profiles stay.
+A Chrome extension for sites that are useful but also waste the owner's time. For each site it removes the doomscrolling part and keeps the rest working. On LinkedIn the home feed, puzzle games, "Add to your feed" box and endless people suggestions are hidden, while messages, invitations, notifications, jobs and profiles stay. On Instagram the Reels tab and the suggested posts after "You're all caught up" are hidden.
 
 Breaking a useful part of a site is worse than briefly showing a feed. All sites live in this one extension; do not split it.
 
@@ -13,7 +13,7 @@ Plain Manifest V3. No build step, no dependencies, no `npm install`.
 | `extension/` | The folder Chrome loads. Only shipped files go here. |
 | `extension/core.js` | Site registry, default settings, the "is it hiding now" rule and the "which parts are on this page" rule |
 | `extension/content.js` | Runs on every supported site. Works out the state and lists the parts to hide in `<html data-be-productive="feed games">` |
-| `extension/sites/<id>.js` | One site's rules: hosts, an optional redirect, and its parts (each with an id, a page test and selectors) |
+| `extension/sites/<id>.js` | One site's rules: hosts, its parts (each with an id, a page test and selectors), and the optional hooks `redirect` and `startOver` |
 | `extension/sites/<id>.css` | One rule per part, active while the attribute lists that part |
 | `extension/describe-page.js` | Describes any live page's structure without its content; the popup runs it for "Copy page layout" |
 | `extension/popup.*` | One section per site: on/off switch, 5 and 15 minute pauses, warnings, "Copy page layout" |
@@ -79,5 +79,6 @@ Add a part to the site's `.js` and a matching rule to its `.css`, then extend it
 |---|---|---|
 | LinkedIn `feed`, `games`, `follow` | pass in Chrome 159, 2026-12-29 | yes, by the owner on 2026-12-29 |
 | LinkedIn `suggestions` | pass in Chrome 159, 2026-12-29 | not yet. The first rule failed; 1.3.1 is built from the layout the owner copied on 2026-12-29. Waiting for them to check it. |
+| Instagram `reels-tab`, `suggested-posts` | pass in Chrome 159, 2026-12-29 | not yet. Built from the layout the owner copied on 2026-12-29. Waiting for them to check it. |
 
 Update this table once someone confirms a site.

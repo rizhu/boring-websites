@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- Home, desktop. Structure copied from the owner's live page on 2026-12-29 with "Copy page layout";
+     see docs/sites/instagram.md. Content is invented. The feed loads in batches, like the real one:
+     followed posts first, then the end-of-feed block, then suggested posts without end. -->
+<html lang="en">
+  <head><title>Instagram</title><style>article { display: block; height: 700px } #menu { position: fixed; right: 0 } #menu a { display: block; height: 56px }</style></head>
+  <body>
+    <div><div><div>
+      <div class="html-div"><div class="html-div"><div class="x-default-marker"><div><div data-visualcompletion="ignore-dynamic"><div><div><div><div id="menu" data-visualcompletion="ignore-dynamic">
+        <div id="home-item"><div><span class="html-span"><div><a href="/" role="link">Home</a></div></span></div></div>
+        <div id="reels-item" style="padding: 4px"><span class="html-span"><div><a href="/reels/" role="link">Reels</a></div></span></div>
+        <div id="messages-item"><div data-visualcompletion="ignore"><div><span class="html-span"><div><a href="/direct/inbox/" role="link">Messages</a></div></span></div></div></div>
+        <div id="search-item"><span class="html-span"><div><a href="/explore/" role="link">Search</a></div></span></div>
+      </div></div></div></div></div></div></div></div></div>
+      <div class="html-div"><div><section>
+        <main role="main"><div>
+          <div><div>
+            <div><div data-pagelet="story_tray"><ul><li>A story</li></ul></div></div>
+            <div class="html-div"><div class="html-div">
+              <div><div id="list"></div></div>
+              <div id="loader"><div data-visualcompletion="loading-state" role="progressbar" style="height: 48px"></div></div>
+            </div></div>
+          </div></div>
+          <div id="right-rail"><div class="html-div"><h3>Suggested for you</h3><a href="/explore/people/" role="link">See all</a></div></div>
+        </div></main>
+        <footer role="contentinfo">Footer</footer>
+      </section></div></div>
+    </div></div></div>
+    <script>
+      const list = document.getElementById('list');
+      const batches = [
+        '<article class="followed" data-interactable="">A friend\'s post</article>',
+        '<article class="followed" data-interactable="">Another friend\'s post</article>',
+        `<div id="end"><div>
+          <div><div>
+            <div class="html-div"><img src="/images/instagram/xig/web/illo-confirm-refresh-light.png" alt="Check mark" style="display: block; height: 56px"></div>
+            <div class="html-div" id="caught-up"><span>You're all caught up</span></div>
+            <div class="html-div" id="seen-all"><span>You've seen all new posts from the past 3 days.</span></div>
+            <div class="html-div"></div>
+          </div></div>
+          <div class="html-div" id="suggested-heading"><div class="html-div"><div class="html-div"><h3>Suggested Posts</h3></div></div></div>
+        </div></div><article class="suggested" data-interactable="">A stranger's post</article>`,
+      ];
+      window.loads = 0;
+      const load = () => {
+        if (window.loads >= 12) return;
+        list.insertAdjacentHTML('beforeend', batches[window.loads] ?? '<article class="suggested" data-interactable="">A stranger\'s post</article>');
+        window.loads += 1;
+      };
+      load();
+      const loader = document.getElementById('loader');
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        load();
+        observer.unobserve(loader); // so that a loader still on screen loads again
+        observer.observe(loader);
+      });
+      observer.observe(loader);
+    </script>
+  </body>
+</html>

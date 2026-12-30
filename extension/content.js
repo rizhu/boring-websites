@@ -8,6 +8,7 @@
 
   let settings = null; // null until storage answers; content is hidden meanwhile so it never flashes
   let recheck;
+  let shown = false; // true while the owner has hiding switched off or paused
 
   // Must stay idempotent: the observer below calls it for this function's own writes.
   function apply() {
@@ -21,7 +22,9 @@
     if (hiding && settings !== null) {
       const target = site.redirect?.(location);
       if (target) location.replace(target);
+      if (shown && site.startOver?.(location)) scrollTo(0, 0);
     }
+    shown = !hiding;
 
     // Hide again when a pause ends. Capped because timers stop while the computer sleeps.
     clearTimeout(recheck);

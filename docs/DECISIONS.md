@@ -36,11 +36,14 @@ Each part's `on` limits hiding to the distracting pages, because sites reuse the
 
 Route changes come from the Navigation API's `currententrychange` event, which content scripts receive. **Rejected:** patching `history.pushState` (a content script's isolated world cannot) and polling the URL.
 
+A part may apply to every page if its selectors match nothing else. Instagram's do, because opening a post there changes the address while the feed stays underneath, and an address test would bring the suggestions back behind it.
+
 ## 6. A switch plus timed pauses
 
 The owner asked for on and off. The pauses were added because switching off "just for a minute" tends to become permanent, while a pause ends by itself.
 
 - Evidence: a study of the one sec app found that being offered a way to back out reduced use the most, a delay also helped, and a reflective message did not ([PMC9974409](https://pmc.ncbi.nlm.nih.gov/articles/PMC9974409)). It covers phone apps, so treat it as a hint.
+- **When hiding resumes, a site can ask to go back to the top** (`startOver`). Some sites remove blocks that are far off screen, including the one that marks where the feed should end. **Rejected: reloading the page,** which would lose a half-typed message.
 - **No "show feed" button on the page.** Going to the toolbar is a small, deliberate step.
 - **No forced delay, quotes or statistics.** Nobody asked for them, and people drop tools that annoy them.
 

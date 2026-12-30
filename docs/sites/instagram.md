@@ -1,23 +1,71 @@
-# Instagram (planned, not supported yet)
+# Instagram
 
-The owner asked on 2026-12-29 for two things to go:
+| Part | Page | What it is |
+|---|---|---|
+| `reels-tab` | every page | The "Reels" entry in the menu |
+| `suggested-posts` | every page, but it only matches on Home | Everything in the feed after "You're all caught up. You've seen all new posts from the past 3 days." |
 
-| Planned part | What it is |
-|---|---|
-| Reels tab | The "Reels" link in the sidebar |
-| Suggested posts | Everything in the home feed after "You're all caught up. You've seen all new posts from the past 3 days." The feed should end there. |
+Everything else stays. To repair the selectors, follow "Repairing a site" in `AGENTS.md`.
 
-Waiting for the owner's copied page layout. Below is what similar projects recorded, read on 2026-12-29. None of it has been checked on the owner's page.
+## Selectors in use
 
-## Leads
+All are built from the owner's live page, copied on 2026-12-29 (desktop, English). Not yet confirmed to work there.
 
-- **End of the feed:** the "all caught up" block holds a picture whose address contains `illo-confirm-refresh`. [Instagram Purified](https://gist.github.com/viki53/74ab17ce5eb3c30699aae5620ad031e0) hides `main article + div:has(img[src$="...illo-confirm-refresh-light.png"])` and every `article` after it. [InstagramBlockerAddOn](https://github.com/epord/InstagramBlockerAddOn), last changed 2025-12-23, looks for the same picture. That needs no text, so it would work in any language. There may be a dark version of the picture.
-- **Loading:** Instagram Purified also hides `main div[data-visualcompletion="loading-state"][role="progressbar"]`. If the loader stays visible while the posts are hidden, the page may load without end.
-- **Reels link:** `a[href="/reels/"]`, used by every project read. The sidebar is outside `main`. A profile's own Reels tab is `/<user>/reels/` and does not match.
-- **Structure:** [instagram-feed-blocker](https://github.com/shbernal/instagram-feed-blocker) copied live desktop markup in September 2026: posts are sibling `article` elements in one plain `div`, seven `div` levels below `main[role="main"]`. It did not record the end of the feed.
+### reels-tab
+
+| Order | Selector | Why |
+|---|---|---|
+| 1 | `div[data-visualcompletion="ignore-dynamic"] > div:has(> span > div > a[href="/reels/"])` | The whole menu entry, so no gap is left |
+| 2 | `a[href="/reels/"]` | The link itself, if the nesting changes. Also used by every similar project read. |
+
+### suggested-posts
+
+`img[src*="illo-confirm-refresh"]` is the picture above "You're all caught up". It marks the end in any language. [Instagram Purified](https://gist.github.com/viki53/74ab17ce5eb3c30699aae5620ad031e0) and [InstagramBlockerAddOn](https://github.com/epord/InstagramBlockerAddOn) rely on it too.
+
+| Order | Selector | What it hides |
+|---|---|---|
+| 1 | `main div:has(<picture>) ~ article` | The posts after the end-of-feed block |
+| 2 | `main div:has(> article) > div > div > div:has(<picture>) + div` | The "Suggested Posts" heading, which sits inside that block. The exact depth matters: without it, the rule also hides the text "You're all caught up". |
+| 3 | `main div:has(<picture>) + div:has(> [role="progressbar"])` | The loader. Before the end-of-feed block appears it must stay, because it loads the followed posts. |
+
+[instagram-feed-blocker](https://github.com/shbernal/instagram-feed-blocker) reports that hiding the loader stops Instagram from loading more. We have not seen that ourselves. If the owner reports a slow or busy Home page, check this first.
+
+## Structure of Home (owner's page, 2026-12-29)
+
+```
+div.html-div
+  div.html-div ... div[data-visualcompletion="ignore-dynamic"]     the menu, outside main
+    div > div > span > div > a[href="/"]                           one 56px entry each
+    div > span > div > a[href="/reels/"]
+    div > div > div > span > div > a[href="/direct/inbox/"]
+    ...
+  div > div > section
+    main[role="main"] > div
+      div > div
+        div ... div[data-pagelet="story_tray"]
+        div.html-div > div.html-div
+          div > div                                                the feed, 15,596px
+            article                                                a post
+            div > div                                              the end-of-feed block
+              div                                                  picture, "You're all caught up", "You've seen all ..."
+              div.html-div ... h3                                  "Suggested Posts"
+            article                                                suggested posts, without end
+          div > div[role="progressbar"]                            the loader
+      div                                                          right column: "Suggested for you" accounts
+    footer
+```
+
+## Decisions
+
+- **Suggested posts above the end stay.** The owner asked for the feed to end at "You're all caught up" and confirmed this on 2026-12-29.
+- **The accounts under "Suggested for you" on the right stay.** Not on the owner's list.
+- **Only the Reels tab goes, not reels.** People send reels in messages; they open at `/reels/<id>/` or `/reel/<id>/`. A profile's own tab is `/<user>/reels/`.
+- **Both parts apply to every page.** A post or story opened from Home changes the address while the feed stays underneath.
+- **No notice.** Instagram's own message already explains why the feed ends.
 
 ## Traps
 
-- Reels sent in messages open at `/reels/<id>/` or `/reel/<id>/`. Do not block those with the tab.
-- After leaving Reels, the address can stay at `/reels/<id>/` while Messages is showing (seen by instagram-feed-blocker). Do not hide by that address alone.
-- Class names are hashes, and almost nothing has a `data-testid`.
+- **Posts far off screen are removed,** and the end-of-feed block with them. While hiding is on this should not matter, since nobody can scroll past the block. After a pause it does, so `startOver` sends the page back to the top.
+- After leaving Reels, the address can stay at `/reels/<id>/` while Messages is showing (seen by instagram-feed-blocker). Do not hide by that address.
+- Class names are hashes, apart from `html-div` and `html-span`, which are everywhere. Almost nothing has a `data-testid`.
+- Posts marked "ad" had a height of 0 in the owner's copy, so something else, probably an ad blocker, already hides them.

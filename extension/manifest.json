@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Be Productive",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Removes endless feeds from sites you still need, and keeps the useful parts working.",
   "minimum_chrome_version": "123",
   "permissions": ["storage", "activeTab", "scripting"],
@@ -31,6 +31,12 @@
       "matches": ["https://www.instagram.com/*"],
       "css": ["sites/instagram.css"],
       "js": ["core.js", "sites/instagram.js", "content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "css": ["sites/youtube.css"],
+      "js": ["core.js", "sites/youtube.js", "content.js"],
       "run_at": "document_start"
     }
   ]

@@ -64,6 +64,13 @@ test('on a supported site it also reports the selectors in use', async () => {
   }
 });
 
+// Without it, YouTube's Home cannot be told apart from Subscriptions.
+test('includes the page type that some sites put on their elements', async () => {
+  const { layout } = await copyLayout('https://www.youtube.com/', fixture('youtube/home'));
+  assert.deepEqual(layout.parts, { 'shorts-tab': [1, 1, 1], feed: [1] });
+  assert.ok(layout.signs.some((line) => line.includes('ytd-browse[page-subtype="home"]')), layout.signs.join('\n'));
+});
+
 test('says so when Chrome does not let extensions read the page', async () => {
   const popup = ext.popup; // its own tab is an extension page, for which activeTab was never granted
   await popup.eval(`document.querySelector('#report button').click()`);

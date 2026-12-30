@@ -1,6 +1,6 @@
 # Be Productive: agent guide
 
-A Chrome extension for sites that are useful but also waste the owner's time. For each site it removes the doomscrolling part and keeps the rest working. On LinkedIn the home feed, puzzle games, "Add to your feed" box and endless people suggestions are hidden, while messages, invitations, notifications, jobs and profiles stay. On Instagram the Reels tab and the suggested posts after "You're all caught up" are hidden.
+A Chrome extension for sites that are useful but also waste the owner's time. For each site it removes the doomscrolling part and keeps the rest working. On LinkedIn the home feed, puzzle games, "Add to your feed" box and endless people suggestions are hidden, while messages, invitations, notifications, jobs and profiles stay. On Instagram the Reels tab and the suggested posts after "You're all caught up" are hidden. On YouTube the Shorts entry in the sidebar and the whole Home feed are hidden.
 
 Breaking a useful part of a site is worse than briefly showing a feed. All sites live in this one extension; do not split it.
 
@@ -54,7 +54,7 @@ If a site needs something the core cannot do, extend the core for all sites and 
 
 ## Hiding one more thing on a site
 
-Add a part to the site's `.js` and a matching rule to its `.css`, then extend its fixture, tests and doc. Mark the part `optional` if the site does not always show it; the popup never warns about optional parts. If hiding the wrong element could cost the owner something useful, add a `:not()` guard and a test for it, as the LinkedIn `suggestions` part does for invitations.
+Add a part to the site's `.js` and a matching rule to its `.css`, then extend its fixture, tests and doc. Mark the part `optional` if the site does not always show it; the popup never warns about optional parts. If a part is on everywhere but should be found only on some pages, add `expectedOn`, as YouTube's `feed` does. If hiding the wrong element could cost the owner something useful, add a `:not()` guard and a test for it, as the LinkedIn `suggestions` part does for invitations.
 
 ## Repairing a site
 
@@ -80,5 +80,6 @@ Add a part to the site's `.js` and a matching rule to its `.css`, then extend it
 | LinkedIn `feed`, `games`, `follow` | pass in Chrome 159, 2026-12-29 | yes, by the owner on 2026-12-29 |
 | LinkedIn `suggestions` | pass in Chrome 159, 2026-12-29 | not yet. The first rule failed; 1.3.1 is built from the layout the owner copied on 2026-12-29. Waiting for them to check it. |
 | Instagram `reels-tab`, `suggested-posts` | pass in Chrome 159, 2026-12-29 | not yet. Built from the layout the owner copied on 2026-12-29. Waiting for them to check it. |
+| YouTube `shorts-tab`, `feed` | pass in Chrome 159, 2026-12-29 | partly, by an agent, signed out; see `docs/sites/youtube.md`. The owner's signed-in Home is not yet confirmed. |
 
 Update this table once someone confirms a site.

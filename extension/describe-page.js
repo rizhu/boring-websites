@@ -29,7 +29,7 @@ globalThis.BP.describePage = (site) => {
   const SAFE_LABEL = /^(primary content|main content|main feed|sidebar|aside)$/i;
   const LANDMARKS = new Set(['MAIN', 'SECTION', 'ASIDE', 'NAV']);
   const HAND_WRITTEN = /^[a-z_-]{1,60}$/i; // generated keys contain digits
-  const VALUED = ['role', 'data-testid', 'data-component-type', 'data-sdui-screen', 'data-pagelet', 'data-visualcompletion'];
+  const VALUED = ['role', 'data-testid', 'data-component-type', 'data-sdui-screen', 'data-pagelet', 'data-visualcompletion', 'page-subtype'];
 
   const everything = [...document.body.querySelectorAll('*')];
   const links = everything.filter((el) => el.matches('a[href]') && el instanceof HTMLAnchorElement);

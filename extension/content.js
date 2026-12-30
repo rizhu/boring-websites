@@ -57,7 +57,8 @@
   chrome.runtime.onMessage.addListener((message, _sender, reply) => {
     if (message !== 'status') return;
     const missing = partsAt(site, location)
-      .filter(({ optional, selectors }) => !optional && !document.querySelector(selectors.join(',')))
+      .filter(({ optional, expectedOn }) => !optional && (expectedOn?.(location) ?? true))
+      .filter(({ selectors }) => !document.querySelector(selectors.join(',')))
       .map(({ name }) => name);
     reply({ hiding: 'beProductive' in root.dataset, missing });
   });

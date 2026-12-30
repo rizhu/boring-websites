@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- Desktop, signed in. Structure copied from the owner's live page on 2026-12-29 with "Copy page layout";
+     page-subtype, and the Shorts entry having no link, were read from the signed-out live site that day.
+     See docs/sites/youtube.md. Content is invented. As on the real site, all pages stay in the document,
+     the address changes before the page does, and the feed loads more when its last element shows. -->
+<html lang="en">
+  <head>
+    <title>YouTube</title>
+    <style>
+      body, #page-manager { margin: 0 }
+      ytd-app, ytd-browse, ytd-watch-flexy, ytd-rich-grid-renderer, ytd-rich-item-renderer, ytd-rich-section-renderer,
+      ytd-feed-filter-chip-bar-renderer, ytd-continuation-item-renderer, ytd-guide-entry-renderer,
+      ytd-mini-guide-entry-renderer, ytd-guide-collapsible-section-entry-renderer { display: block }
+      [hidden] { display: none !important }
+      #masthead-container { height: 56px }
+      #guide, ytd-mini-guide-renderer { position: fixed; z-index: 1 }
+      ytd-mini-guide-renderer { left: 240px }
+      ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer { height: 40px }
+      #page-manager { margin-left: 320px }
+      ytd-feed-filter-chip-bar-renderer { height: 56px }
+      ytd-rich-item-renderer, ytd-rich-section-renderer { height: 330px }
+      ytd-continuation-item-renderer { height: 760px }
+    </style>
+  </head>
+  <body>
+    <ytd-app><div>
+      <div id="masthead-container"><ytd-masthead id="masthead" role="banner">
+        <a id="logo" href="/">YouTube</a>
+        <yt-searchbox role="search"><input name="search_query"></yt-searchbox>
+      </ytd-masthead></div>
+      <tp-yt-app-drawer id="guide" role="navigation"><div id="contentContainer"><div id="guide-wrapper"><div><div>
+        <ytd-guide-renderer id="guide-renderer"><div id="sections"><ytd-guide-section-renderer>
+          <h3 hidden></h3>
+          <div id="items">
+            <ytd-guide-entry-renderer class="home-entry"><a id="endpoint" role="link" title="Home" href="/">Home</a></ytd-guide-entry-renderer>
+            <ytd-guide-entry-renderer class="shorts-entry"><a id="endpoint" role="link" title="Shorts">Shorts</a></ytd-guide-entry-renderer>
+            <ytd-guide-collapsible-section-entry-renderer>
+              <div id="header"><ytd-guide-entry-renderer id="header-entry" class="subscriptions-entry"><a id="endpoint" role="link" title="Subscriptions" href="/feed/subscriptions">Subscriptions</a></ytd-guide-entry-renderer></div>
+              <div id="section-items-wrapper"><div id="section-items">
+                <ytd-guide-entry-renderer class="channel-entry"><a id="endpoint" role="link" title="Shorts" href="/@a-channel-named-shorts">Shorts</a></ytd-guide-entry-renderer>
+                <ytd-guide-collapsible-entry-renderer><ytd-guide-entry-renderer id="expander-item" class="more-entry" role="button"><a id="endpoint" role="link" title="Show more">Show more</a></ytd-guide-entry-renderer></ytd-guide-collapsible-entry-renderer>
+              </div></div>
+            </ytd-guide-collapsible-section-entry-renderer>
+          </div>
+        </ytd-guide-section-renderer></div></ytd-guide-renderer>
+      </div></div></div></div></tp-yt-app-drawer>
+      <ytd-mini-guide-renderer role="navigation"><div id="items">
+        <ytd-mini-guide-entry-renderer class="mini-home"><a id="endpoint" aria-label="Home" href="/">Home</a></ytd-mini-guide-entry-renderer>
+        <ytd-mini-guide-entry-renderer class="mini-shorts"><a id="endpoint" aria-label="Shorts" href="/shorts/">Shorts</a></ytd-mini-guide-entry-renderer>
+        <ytd-mini-guide-entry-renderer class="mini-subscriptions"><a id="endpoint" aria-label="Subscriptions" href="/feed/subscriptions">Subscriptions</a></ytd-mini-guide-entry-renderer>
+      </div></ytd-mini-guide-renderer>
+      <ytd-page-manager id="page-manager"></ytd-page-manager>
+    </div></ytd-app>
+    <script>
+      const video = '<ytd-rich-item-renderer class="video"><yt-lockup-view-model><div><a href="/watch?v=abc">A video</a></div></yt-lockup-view-model></ytd-rich-item-renderer>';
+      const shelf = '<ytd-rich-section-renderer class="shelf"><div><ytd-rich-shelf-renderer><div id="dismissible"><span id="title">Shorts</span></div></ytd-rich-shelf-renderer></div></ytd-rich-section-renderer>';
+      const grid = (subtype) => `
+        <ytd-browse page-subtype="${subtype}" class="${subtype}" hidden>
+          <yt-page-header-portal id="page-header-portal-${subtype}"></yt-page-header-portal>
+          <ytd-two-column-browse-results-renderer><div id="primary"><ytd-rich-grid-renderer>
+            <div id="header"><ytd-feed-filter-chip-bar-renderer><div id="chips-wrapper"><iron-selector id="chips" role="tablist"><yt-chip-cloud-chip-renderer>All</yt-chip-cloud-chip-renderer><yt-chip-cloud-chip-renderer>A topic</yt-chip-cloud-chip-renderer></iron-selector></div></ytd-feed-filter-chip-bar-renderer></div>
+            <div id="masthead-ad"></div>
+            <div id="contents">${video.repeat(6)}${shelf}${video.repeat(3)}<ytd-continuation-item-renderer><tp-yt-paper-spinner></tp-yt-paper-spinner></ytd-continuation-item-renderer></div>
+          </ytd-rich-grid-renderer></div></ytd-two-column-browse-results-renderer>
+        </ytd-browse>`;
+      const manager = document.getElementById('page-manager');
+      manager.innerHTML = `${grid('home')}${grid('subscriptions')}${grid('channels')}
+        <ytd-watch-flexy class="watch" hidden><div id="player">Player</div><div id="related">Related videos</div></ytd-watch-flexy>`;
+
+      const pageFor = (path) => ({ '/': 'home', '/feed/subscriptions': 'subscriptions', '/watch': 'watch' })[path] ?? 'channels';
+      const showPage = () => {
+        for (const page of manager.children) page.hidden = !page.classList.contains(pageFor(location.pathname));
+      };
+      showPage();
+      // Follows a link like YouTube does: address first, page later.
+      window.go = (path) => new Promise((resolve) => {
+        history.pushState({}, '', path);
+        setTimeout(() => { showPage(); requestAnimationFrame(resolve); }, 200);
+      });
+
+      window.loads = 0;
+      const loader = document.querySelector('.home ytd-continuation-item-renderer');
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting || window.loads >= 12) return;
+        window.loads += 1;
+        loader.insertAdjacentHTML('beforebegin', video.repeat(3));
+        observer.unobserve(loader); // so that a loader still on screen loads again
+        observer.observe(loader);
+      });
+      observer.observe(loader);
+    </script>
+  </body>
+</html>

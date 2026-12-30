@@ -1,0 +1,31 @@
+/*
+ * content.js lists the parts to hide on this page in <html data-be-productive="...">.
+ * Keep each selector list identical to the part's `selectors` in youtube.js.
+ */
+html[data-be-productive~="shorts-tab"] :is(
+  ytd-guide-entry-renderer:has(> a[href="/"]) + ytd-guide-entry-renderer:has(> a:not([href])),
+  ytd-guide-section-renderer > #items > ytd-guide-entry-renderer:has(> a[title="Shorts"]),
+  ytd-mini-guide-entry-renderer:has(> a[href^="/shorts"])
+) {
+  display: none !important;
+}
+
+/* Hide the items, not the grid, so it can show a notice through ::before. */
+html[data-be-productive~="feed"] :is(
+  ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
+) {
+  > * {
+    display: none !important;
+  }
+
+  &::before {
+    content: "Feed hidden by Be Productive";
+    display: block;
+    /* The blurred strip under the search bar still leaves room for the row of topics. */
+    padding: 96px 16px 32px;
+    text-align: center;
+    font-size: 14px;
+    /* Without a color this is black, even in the dark theme. The grey reads on both themes. */
+    color: var(--yt-sys-color-baseline--text-secondary, #808080);
+  }
+}

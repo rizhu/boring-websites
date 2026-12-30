@@ -4,6 +4,9 @@ Mistakes that already cost time. Add new ones at the top of the right section, w
 
 ## From building this project
 
+- **2026-12-29: the address can change before the page does.** YouTube kept Home on screen for up to 426 ms after the address had moved on, so hiding by address would have flashed the feed. When a site marks its pages in the markup, select on that mark.
+- **2026-12-29: a site's own color variable can vanish.** The YouTube notice used one from memory that no longer exists, and was black on black in the dark theme. The tests passed; only a screenshot showed it. Look at every notice in both themes, and give variables a fallback.
+- **2026-12-29: some sites can be checked live without the owner.** YouTube works signed out, in the throwaway Chrome from `test/chrome.mjs`: call `open` without `respond`. Where a feed needs an account, try the rule on a public page built from the same elements.
 - **2026-12-29: long feeds drop posts that are far off screen.** Instagram's copied list was 15,596px tall while its posts added up to about 4,600px. A rule of the form "everything after X" stops working once X is dropped. Compare a list's height with the sum of its children before relying on such a marker.
 - **2026-12-29: the first version of the layout copy left out the order of blocks.** On My Network it could not show what sat between the invitations and the endless list, because it listed identical paths once. It now lists the children of each container in order. Before asking the owner for a paste, check on a fixture that it would answer the question.
 - **2026-12-29: instructions that need DevTools do not get followed.** The owner was asked to paste a script into the console and send the output; they reported the problem but skipped that step. "Copy page layout" in the popup replaced it. Make reporting one click.

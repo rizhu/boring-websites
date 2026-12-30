@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Structure recorded on the live site on 2026-12-16; see docs/LINKEDIN_DOM.md. Content is invented. -->
+<html lang="en">
+  <head><title>Feed | LinkedIn</title></head>
+  <body>
+    <header><nav><a href="/messaging/">Messaging</a> <a href="/notifications/">Notifications</a></nav></header>
+    <main id="workspace" style="height: 800px; overflow: auto">
+      <aside aria-label="Sidebar">Profile card</aside>
+      <section aria-label="Primary content">
+        <div role="list" data-testid="mainFeed" data-component-type="LazyColumn"
+             style="display: flex; flex-direction: column; gap: 4px">
+          <div data-lazy-mount-id="1" style="display: contents">
+            <div role="listitem"><div role="button" aria-label="Start a post">Start a post</div></div>
+          </div>
+          <div data-lazy-mount-id="2" style="display: contents" class="post">
+            <div role="listitem" style="height: 300px"><h2>Feed post</h2><p>First post</p></div>
+          </div>
+          <div id="sentinel" style="min-height: 1px"></div>
+        </div>
+      </section>
+      <aside aria-label="Aside">News</aside>
+    </main>
+    <script>
+      // Would the user have seen a flash? Measured while the page is still parsing.
+      window.postHeightDuringParse = document.querySelector('.post [role=listitem]').getBoundingClientRect().height;
+      // LinkedIn loads more posts once the end of the list becomes visible.
+      window.loads = 0;
+      const sentinel = document.getElementById('sentinel');
+      new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting || window.loads >= 20) return;
+        window.loads += 1;
+        const post = document.querySelector('.post').cloneNode(true);
+        sentinel.before(post);
+      }).observe(sentinel);
+    </script>
+  </body>
+</html>

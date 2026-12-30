@@ -50,9 +50,9 @@ Nothing needs one. The popup writes to storage, tabs react to it, and each tab t
 
 The cost is no toolbar badge: a badge could not be kept correct when a pause ends.
 
-## 8. Permissions: `storage` and `activeTab`
+## 8. Permissions: `storage`, `activeTab` and `scripting`
 
-`activeTab` lets the popup read the current tab's URL after a click, so it can explain why hiding is not working. It shows no install warning. **Rejected: `declarativeNetRequest`** to block feed requests. Another project does this, but it adds a second thing that breaks when a site changes, and decision 3 should already stop loading.
+`activeTab` lets the popup read the current tab's URL after a click, so it can explain why hiding is not working. `scripting` lets it run `describe-page.js` in that tab (decision 11). Together they reach only the tab where the owner opens the popup, and show no install warning. **Rejected: access to all sites**, which the layout button would need if it shipped as a content script. **Rejected: `declarativeNetRequest`** to block feed requests. Another project does this, but it adds a second thing that breaks when a site changes, and decision 3 should already stop loading.
 
 ## 9. Tests drive real Chrome without packages
 
@@ -64,7 +64,13 @@ A selector that might catch something useful gets a guard that turns it off, and
 
 ## 11. "Copy page layout" in the popup
 
-Agents cannot see the owner's logged-in pages, and every repair needs their structure. The popup copies a description to the clipboard, and nothing is sent anywhere. It is built from tags, roles and hand-written names only, and a test checks that no names, text, links or ids get through. It ships with the content script because running it on demand would need the `scripting` permission.
+Agents cannot see the owner's logged-in pages, and every repair needs their structure. The popup copies a description to the clipboard, and nothing is sent anywhere.
+
+It first worked on supported sites only. The owner asked for it on any page, so that new sites can be added the same way, and the popup now runs it on demand.
+
+- **Only fixed words get out.** A few interface texts ("suggested posts"), section addresses (`/reels/`) and end-of-feed pictures are listed in the file; anything else on the page is left out. Known texts are needed because some sites, such as Instagram, have no names on their elements and mark the end of a feed only with a sentence.
+- **Element names are checked against the page's links.** Some sites put user names into ids or test ids. A name that also appears in a link address is dropped.
+- **The page address is masked** (`/*/status/*`), because on many sites the first segment is a user name.
 
 ## 12. Git, straight to master
 

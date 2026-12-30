@@ -15,10 +15,11 @@ Plain Manifest V3. No build step, no dependencies, no `npm install`.
 | `extension/content.js` | Runs on every supported site. Works out the state and lists the parts to hide in `<html data-be-productive="feed games">` |
 | `extension/sites/<id>.js` | One site's rules: hosts, an optional redirect, and its parts (each with an id, a page test and selectors) |
 | `extension/sites/<id>.css` | One rule per part, active while the attribute lists that part |
-| `extension/describe-page.js` | Describes a live page's structure without its content; behind "Copy page layout" in the popup |
+| `extension/describe-page.js` | Describes any live page's structure without its content; the popup runs it for "Copy page layout" |
 | `extension/popup.*` | One section per site: on/off switch, 5 and 15 minute pauses, warnings, "Copy page layout" |
 | `test/unit.test.mjs` | Fast checks, including that every site is wired up completely |
 | `test/core.test.mjs` | Shared behaviour in real Chrome |
+| `test/describe-page.test.mjs` | "Copy page layout": what it must contain, and what must never get out |
 | `test/sites/<id>.test.mjs` | One site's behaviour in real Chrome, using `test/fixtures/<id>/` |
 | `test/harness.mjs`, `test/chrome.mjs` | Browser test helpers, DevTools Protocol client |
 | `docs/sites/<id>.md` | A site's markup, evidence, decisions and repair notes |
@@ -43,7 +44,7 @@ The owner allows every agent to commit directly to `master`, without asking, bra
 ## Adding a site
 
 1. Agree on what is useful and what is not. Hide only the second part.
-2. Get the real structure. The popup button only works on supported sites, so ask the owner to paste `extension/describe-page.js` into the DevTools console on the live page and run `copy(BP.describePage())`. Do not write selectors from memory.
+2. Get the real structure. Ask the owner to scroll until the distracting part is showing, open the popup on that page, click "Copy page layout" and paste the result to you. It works on any page. If it lacks a text or address you need, add that to the fixed lists in `describe-page.js`. Do not write selectors from memory.
 3. Add `extension/sites/<id>.js` and `<id>.css`, using the LinkedIn pair as the pattern. The id becomes an HTML id and a storage key, so use lowercase letters and hyphens.
 4. Add an entry to `content_scripts` in `manifest.json` and a `<script>` line in `popup.html`.
 5. Add `docs/sites/<id>.md`, `test/fixtures/<id>/` and `test/sites/<id>.test.mjs`.
@@ -60,7 +61,7 @@ Add a part to the site's `.js` and a matching rule to its `.css`, then extend it
 "The feed is showing again" usually means the site changed its markup.
 
 1. Rule out the simple causes: hiding is on, no pause is running, and the tab was reloaded after the extension was. The popup reports a stale tab or a missing feed when opened on the affected page.
-2. Ask the owner to open the popup on the affected page, click "Copy page layout" and paste the result to you. It contains no names or post text. `parts` shows how many elements each current selector matches, and `after` shows what follows a list, such as an element that triggers loading.
+2. Ask the owner to open the popup on the affected page, click "Copy page layout" and paste the result to you. It contains no names or post text. `parts` shows how many elements each current selector matches, `signs` where known texts and links are, `aroundSigns` the blocks around them in order, and `after` what follows a list, such as an element that triggers loading.
 3. Pick a feed from `likelyFeeds`: usually the most children, and by far the tallest. For a box, look through `namedElements`. Prefer `data-testid`, then `role` with landmarks. Never use hashed class names such as `cvajv0`.
 4. Change the fixture to the new structure first and watch the tests fail. Then update the part's selectors in the site's `.js` and `.css`; a unit test keeps the two identical.
 5. Record the date and evidence in `docs/sites/<id>.md`, and drop selectors that are clearly dead.

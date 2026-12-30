@@ -109,30 +109,6 @@ test('the popup warns only when the content cannot be found', async () => {
   await finish(unknown);
 });
 
-test('"Copy page layout" copies the structure and nothing personal', async () => {
-  const personal = modern
-    .replace('aria-label="Sidebar"', 'aria-label="Conversation with Secret Name"')
-    .replace('data-lazy-mount-id="2"', 'data-lazy-mount-id="2" id="urn-7123456789" componentkey="secretkey7123456789"');
-  const page = await ext.open(FEED, personal);
-  const popup = await ext.clickToolbarIcon(page);
-  await waitFor(() => popup.eval(`!document.getElementById('report').hidden`), 'the report button');
-  // Stubbed because headless Chrome may share the real clipboard with the owner.
-  await popup.eval(`navigator.clipboard.writeText = async (text) => { window.copied = text; }`);
-  await popup.eval(`document.querySelector('#report button').click()`);
-  const text = await waitFor(() => popup.eval('window.copied'), 'the layout');
-  assert.match(await popup.eval(`document.querySelector('#report span').textContent`), /Copied/);
-
-  const layout = JSON.parse(text);
-  assert.equal(layout.hiding, 'feed games follow');
-  assert.deepEqual(layout.parts, { feed: [1, 1, 0], games: [1, 1, 0], follow: [1, 1, 0] });
-  assert.ok(layout.namedElements.some((line) => line.includes('[data-testid="mainFeed"]')));
-  for (const leak of ['Secret', 'secretkey', '7123456789', 'First post', 'Some Person', 'href', '/in/', 'Solve']) {
-    assert.ok(!text.includes(leak), `the layout contains "${leak}"`);
-  }
-  await finish(popup);
-  await finish(page);
-});
-
 // Keep this last; see reloadExtension.
 test('the popup asks for a reload in tabs that predate the extension', async () => {
   const page = await openFeed();

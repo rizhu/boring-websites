@@ -4,6 +4,7 @@ Mistakes that already cost time. Add new ones at the top of the right section, w
 
 ## From building this project
 
+- **2026-12-29: the first version of the layout copy left out the order of blocks.** On My Network it could not show what sat between the invitations and the endless list, because it listed identical paths once. It now lists the children of each container in order. Before asking the owner for a paste, check on a fixture that it would answer the question.
 - **2026-12-29: instructions that need DevTools do not get followed.** The owner was asked to paste a script into the console and send the output; they reported the problem but skipped that step. "Copy page layout" in the popup replaced it. Make reporting one click.
 - **2026-12-29: a rule stitched together from two sources failed on the live site.** The LinkedIn `suggestions` selector combined two projects' notes, neither of which had seen the invitations and the list together. The rules that copied one project's live structure all worked. The owner's copied layout showed the cause at once: both sit in one container, so the guard for invitations switched the rule off.
 - **2026-12-29: overlapping selectors hide dead ones.** With several selectors per part, deleting one broke no test because another still matched. Give each selector a fixture variant that only it can match, then delete it and check that a test fails.

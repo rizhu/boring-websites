@@ -49,7 +49,6 @@ async function checkCurrentTab() {
   let text = '';
   try {
     const { hiding, missing } = await chrome.tabs.sendMessage(tab.id, 'status');
-    offerLayout(tab.id);
     if (hiding && missing.length > 0) {
       text = `Can't find the ${missing.join(' or ')} on this page. The site may have changed its layout; see docs/sites/${site.id}.md.`;
     }
@@ -61,18 +60,28 @@ async function checkCurrentTab() {
   warning.hidden = !text;
 }
 
-// Lets the owner report a leftover without opening DevTools. See describe-page.js for what it copies.
-function offerLayout(tabId) {
-  const report = document.getElementById('report');
-  report.hidden = false;
-  report.querySelector('button').addEventListener('click', async () => {
-    await navigator.clipboard.writeText(await chrome.tabs.sendMessage(tabId, 'layout'));
-    report.querySelector('span').textContent = 'Copied. Paste it to your agent. It has no names or post text.';
-  });
+// Works on any page, so the owner can report a leftover or ask for a new site without DevTools.
+// See describe-page.js for what it copies.
+async function copyLayout() {
+  const status = document.querySelector('#report span');
+  try {
+    const [{ id: tabId }] = await chrome.tabs.query({ active: true, currentWindow: true });
+    await chrome.scripting.executeScript({ target: { tabId }, files: ['describe-page.js'] });
+    // On a supported site this shares the content script's world, where BP.sites holds that site.
+    const [{ result }] = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: () => globalThis.BP.describePage(globalThis.BP.sites?.[0]),
+    });
+    await navigator.clipboard.writeText(result);
+    status.textContent = 'Copied. Paste it to your agent. Names, post text and personal links are left out.';
+  } catch (error) {
+    status.textContent = `Could not copy this page: ${error.message}`; // such as chrome:// pages
+  }
 }
 
 sites.forEach(addSection);
 document.querySelector('input').focus();
+document.querySelector('#report button').addEventListener('click', copyLayout);
 chrome.storage.local.onChanged.addListener(render);
 render();
 checkCurrentTab();

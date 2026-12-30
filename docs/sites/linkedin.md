@@ -89,7 +89,7 @@ section[aria-label="Primary content"] > div
 footer                                                                        0px
 ```
 
-`display: contents` wrappers report a height of 0px. "Copy page layout" lists identical paths once, so other blocks shaped like the endless list would not show up separately. The heading "Suggestions for you" is not in the copy, because text is left out; the fixture puts it inside the last section.
+`display: contents` wrappers report a height of 0px. This copy was made with 1.3.0, which listed identical paths once and left out all headings. So it does not show whether other blocks are shaped like the endless list, or where the heading "Suggestions for you" sits; the fixture puts it inside the last section. A copy made with 1.4.0 or later would show both.
 
 ## Decisions
 

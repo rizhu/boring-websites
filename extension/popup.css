@@ -104,6 +104,11 @@ button:hover {
   text-decoration: underline;
 }
 
+#report span {
+  display: block;
+  margin-top: 4px;
+}
+
 [hidden] {
   display: none !important;
 }

@@ -50,10 +50,8 @@
   // React can strip unknown attributes from <html> when it re-renders the document.
   new MutationObserver(apply).observe(root, { attributeFilter: ['data-be-productive'] });
 
-  // The popup asks for "status" so it can warn when the site's markup no longer matches, and for
-  // "layout" when the owner wants to report something that is still showing.
+  // The popup asks for "status" so it can warn when the site's markup no longer matches.
   chrome.runtime.onMessage.addListener((message, _sender, reply) => {
-    if (message === 'layout') reply(globalThis.BP.describePage(site));
     if (message !== 'status') return;
     const missing = partsAt(site, location)
       .filter(({ optional, selectors }) => !optional && !document.querySelector(selectors.join(',')))

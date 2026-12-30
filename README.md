@@ -28,7 +28,7 @@ Changes apply to open tabs immediately.
 - On LinkedIn, "Start a post" is part of the feed, so it is hidden too. Use a 5 minute pause to post.
 - A LinkedIn notification that would lead to the feed opens the post itself.
 - If a feed shows up while hiding is on, open the popup on that page. It tells you whether the tab needs a reload or the site changed its layout.
-- If something is still showing, open the popup on that page, click **Copy page layout** and paste the result to your agent. It describes the page's structure without names or post text.
+- To get something else hidden, on any site, scroll until it is showing, open the popup there, click **Copy page layout** and paste the result to your agent. It describes the page's structure and leaves out names, post text and personal links.
 - It makes no network requests and collects nothing. Your settings stay in Chrome.
 
 Working on the code? Start with [AGENTS.md](AGENTS.md).

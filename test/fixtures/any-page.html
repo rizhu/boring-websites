@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- A site the extension does not support, full of things "Copy page layout" must leave out.
+     The user name "secret_name" appears in links and, as on some real sites, in element names. -->
+<html lang="en">
+  <head><title>Secret title</title></head>
+  <body>
+    <nav>
+      <a href="/">Home</a><a href="/reels/"><svg aria-label="Reels"></svg></a>
+      <a href="/secret_name/" data-testid="avatar-secret_name-small">Secret Name</a>
+    </nav>
+    <main>
+      <div class="post-list">
+        <article><a href="/secret_name/reels/">Secret Name</a><p>Secret post</p></article>
+        <article><a href="/secret_name/">Secret Name</a><p>Secret post</p></article>
+        <div id="end"><img src="https://cdn.example/web/illo-confirm-refresh-light.png?token=secret" alt="Secret picture">
+          <span>You’re all caught up</span><span>You've seen all new posts from the past 3 days.</span></div>
+        <div><span>Suggested Posts</span></div>
+        <article><span>Suggested for you</span><p id="secret_name">Secret post</p></article>
+        <div role="progressbar" style="height: 20px"></div>
+      </div>
+      <section aria-label="Conversation with Secret Name" data-testid="chat with Secret Name" data-user="secret_name">
+        <a href="https://other.example/reels/">Secret link</a><b class="user-secret_name card-body">Secret</b>
+      </section>
+    </main>
+  </body>
+</html>

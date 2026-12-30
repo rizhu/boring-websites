@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Watching a reel, desktop. Structure copied from the owner's live page on 2026-12-29 with "Copy page
+     layout". The script imitates what the viewer did on the live site, signed out, that day, and the
+     scrolling code Instagram publishes; see docs/sites/instagram.md. Content is invented.
+     Two reels sit above the opened one, in case the signed-in list ever does that. -->
+<html lang="en">
+  <head>
+    <title>Instagram</title>
+    <style>
+      body { margin: 0 }
+      #list { box-sizing: border-box; height: 100vh; overflow-y: auto; scroll-snap-type: y mandatory; width: 700px }
+      .reel { height: 100vh; scroll-snap-align: start; width: 400px }
+      video { display: block; height: 80% }
+      #menu { position: fixed; right: 0; top: 0 }
+      [role="toolbar"] { position: fixed; right: 0; top: 50% }
+      #comments { position: fixed; left: 750px; top: 0; width: 300px; height: 300px; overflow-y: auto }
+    </style>
+  </head>
+  <body>
+    <div><div><div><div class="html-div">
+      <div class="html-div"><div id="menu" data-visualcompletion="ignore-dynamic"><div><span class="html-span"><div><a href="/direct/inbox/" role="link">Messages</a></div></span></div></div></div>
+      <div><div><section>
+        <main role="main">
+          <div id="list" tabindex="-1"></div>
+          <div role="toolbar" aria-label="Reels navigation controls">
+            <div role="button" aria-label="Navigate to previous Reel" id="previous">Up</div>
+            <div role="button" aria-label="Navigate to next Reel" id="next">Down</div>
+          </div>
+        </main>
+      </section></div></div>
+    </div></div></div></div>
+    <div role="dialog" id="comments"><div style="height: 2000px">Comments</div></div>
+    <script>
+      const list = document.getElementById('list');
+      const reels = Array.from({ length: 7 }, (_, i) => {
+        const reel = document.createElement('div');
+        reel.className = 'reel';
+        reel.innerHTML = `<div class="snap"><div><div class="html-div"></div><div><a href="/user${i}/" role="link">user${i}</a></div></div><div data-virtualized="false"><video></video></div></div>`;
+        list.append(reel);
+        return reel;
+      });
+      const OPENED = 2;
+      window.animated = false; // the variant that some accounts get
+      window.index = -1;
+
+      // Instagram plays the reel in view and puts it in the address. Media cannot load here, so the
+      // events of a playing video are sent by hand.
+      const lookAtPosition = () => {
+        const next = Math.round(list.scrollTop / list.clientHeight);
+        if (next === window.index) return;
+        window.index = next;
+        history.replaceState({}, '', `/reels/reel${next}/`);
+      };
+      list.addEventListener('scroll', () => requestAnimationFrame(lookAtPosition));
+      window.playing = true;
+      setInterval(() => {
+        if (window.playing) reels[window.index].querySelector('video').dispatchEvent(new Event('timeupdate'));
+      }, 20);
+
+      const glide = (by) => {
+        list.style.scrollSnapType = 'none';
+        let position = list.scrollTop;
+        const target = position + by;
+        const step = () => {
+          position += (target - position) / 2;
+          const done = Math.abs(target - position) < 1;
+          list.scrollTop = done ? target : position;
+          if (done) list.style.scrollSnapType = '';
+          else requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      };
+      const move = (direction) => {
+        const by = direction * list.clientHeight * 0.9; // like the live page, a little too short: snapping does the rest
+        if (window.animated) glide(by);
+        else list.scrollBy({ top: by, behavior: 'smooth' });
+      };
+      document.getElementById('next').onclick = () => move(1);
+      document.getElementById('previous').onclick = () => move(-1);
+      list.addEventListener('keydown', (event) => {
+        const direction = { ArrowDown: 1, ' ': 1, ArrowUp: -1 }[event.key];
+        if (!window.animated || !direction) return; // otherwise the browser scrolls
+        event.preventDefault();
+        move(direction);
+      });
+      list.focus({ preventScroll: true });
+      list.scrollTop = OPENED * list.clientHeight;
+      lookAtPosition();
+    </script>
+  </body>
+</html>

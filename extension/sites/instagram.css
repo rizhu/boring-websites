@@ -25,3 +25,30 @@ html[data-be-productive~="suggested-accounts"] :is(
 ) {
   display: none !important;
 }
+
+html[data-be-productive~="reels-arrows"] :is(
+  main > [role="toolbar"]
+) {
+  display: none !important;
+}
+
+/*
+ * Instagram's own scripts can scroll the list even with overflow hidden, and one variant switches
+ * snapping off to do so. With the marked reel as the only snap point, every such scroll lands where it
+ * started. The other reels keep their space, so that positions still add up when hiding goes off.
+ */
+html[data-be-productive~="reels-queue"] :is(
+  main > div:has(+ [role="toolbar"]),
+  main > div:has(> [data-be-productive-keep])
+) {
+  overflow: hidden !important;
+  scroll-snap-type: y mandatory !important;
+
+  &:has(> [data-be-productive-keep]) > :not([data-be-productive-keep]) {
+    visibility: hidden !important;
+
+    &, * {
+      scroll-snap-align: none !important;
+    }
+  }
+}

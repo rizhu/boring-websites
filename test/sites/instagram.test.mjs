@@ -147,6 +147,6 @@ test('switching tabs does not move a feed that is still being read', async () =>
 
 test('all parts apply to every page', () => {
   for (const pathname of ['/', '/direct/inbox/', '/p/ABC/']) {
-    assert.deepEqual(globalThis.BP.partsAt(site, { pathname }).map(({ id }) => id), ['reels-tab', 'suggested-posts', 'suggested-accounts'], pathname);
+    assert.deepEqual(globalThis.BP.partsAt(site, { pathname }).map(({ id }) => id), ['reels-tab', 'suggested-posts', 'suggested-accounts', 'reels-arrows', 'reels-queue'], pathname);
   }
 });

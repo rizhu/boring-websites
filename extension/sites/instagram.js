@@ -4,6 +4,19 @@
   // All parts match only their own markup, so they can stay on everywhere. They must: opening a
   // post or story changes the address while Home stays underneath.
   const everywhere = () => true;
+  const watchingReel = ({ pathname }) => /^\/reels\/[^/]+\/?$/.test(pathname);
+
+  // Nothing in the page says which reel is the current one, so mark the one in view for the CSS.
+  function keepReelInView() {
+    const list = document.querySelector('main > div');
+    if (!list || list.querySelector(':scope > [data-be-productive-keep]')) return;
+    // Other pages have a "main > div" too, but only the list of reels snaps.
+    if (!getComputedStyle(list).scrollSnapType.startsWith('y')) return;
+    const box = list.getBoundingClientRect();
+    const middle = box.top + box.height / 2;
+    const reel = [...list.children].find((el) => el.getBoundingClientRect().bottom > middle);
+    if (reel) reel.dataset.beProductiveKeep = '';
+  }
 
   globalThis.BP.sites.push({
     id: 'instagram',
@@ -45,6 +58,33 @@
         selectors: [
           'main > div > div + div > div > div:has(> div > div > div > a[href^="/explore/people/"])',
         ],
+      },
+      {
+        id: 'reels-arrows',
+        name: 'arrows beside a reel',
+        on: everywhere,
+        optional: true, // narrow windows have none
+        selectors: ['main > [role="toolbar"]'],
+      },
+      {
+        // Keeps the reel that was opened on screen, whatever tries to move to another one.
+        id: 'reels-queue',
+        name: 'queue of other reels',
+        on: everywhere,
+        expectedOn: watchingReel,
+        // The list, found by the arrows after it, or in a narrow window by the reel marked below.
+        selectors: [
+          'main > div:has(+ [role="toolbar"])',
+          'main > div:has(> [data-be-productive-keep])',
+        ],
+        intercept: {
+          // Not before a reel plays: Instagram may still be scrolling to the one that was opened.
+          timeupdate({ target }) {
+            if (target.closest('main > div > div')) keepReelInView();
+          },
+          // Arrow keys scroll the list even with overflow hidden, and may come before it plays.
+          keydown: keepReelInView,
+        },
       },
     ],
 

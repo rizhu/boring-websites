@@ -19,6 +19,10 @@
     if (parts && root.dataset.beProductive !== parts) root.dataset.beProductive = parts;
     if (!parts && 'beProductive' in root.dataset) delete root.dataset.beProductive;
 
+    // Parts can mark the one item of a list that stays. By the time hiding resumes, the owner may
+    // have moved on, and an old mark would pull them back.
+    if (!hiding) document.querySelectorAll('[data-be-productive-keep]').forEach((el) => delete el.dataset.beProductiveKeep);
+
     if (hiding && settings !== null) {
       const target = site.redirect?.(location);
       if (target) location.replace(target);

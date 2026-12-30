@@ -5,6 +5,8 @@
 | `reels-tab` | every page | The "Reels" entry in the menu |
 | `suggested-posts` | every page, but it only matches on Home | Everything in the feed after "You're all caught up. You've seen all new posts from the past 3 days." |
 | `suggested-accounts` | every page, but it only matches beside the Home feed | The "Suggested for you" box in the right column |
+| `reels-arrows` | every page, but it only matches while watching a reel | The up and down arrows on the right |
+| `reels-queue` | the same | Every way to get from the opened reel to another: scrolling, keys, scripts |
 
 Everything else stays. To repair the selectors, follow "Repairing a site" in `AGENTS.md`.
 
@@ -38,6 +40,45 @@ All are built from the owner's live page, copied on 2026-12-29 (desktop, English
 | `main > div > div + div > div > div:has(> div > div > div > a[href^="/explore/people/"])` | `div + div` is the column beside the feed. The "See all" link finds the box in any language, and the fixed depth keeps the rule to that box. |
 
 The same link inside the feed must not match, or it could hide a followed post. A test covers this.
+
+### reels-arrows
+
+`main > [role="toolbar"]`. It holds only the two arrows. Narrow windows have none.
+
+### reels-queue
+
+| Order | Selector | Why |
+|---|---|---|
+| 1 | `main > div:has(+ [role="toolbar"])` | The scrolling list, found by the arrows after it |
+| 2 | `main > div:has(> [data-be-productive-keep])` | The same in a narrow window, once a reel is marked |
+
+The list has `scroll-snap-type: y mandatory`. Instagram plays whichever reel is in view and puts it in the address, so a list that cannot scroll cannot move on. No element says which reel is current. `keepReelInView` marks the one in view when it first plays or when a key is pressed, not earlier, because Instagram may still be scrolling to the reel that was opened. It marks only a list that snaps, since Home has a `main > div > div` too.
+
+| Route | What stops it |
+|---|---|
+| Wheel, touch | `overflow: hidden` |
+| Arrow keys, Page Down, End | The browser scrolls, even with `overflow: hidden`. Only the marked reel keeps its snap point, so it lands where it started. |
+| Arrow buttons | Hidden. They call `scrollBy`, which lands where it started too. |
+| The variant `enable_scroll_animation`, which some accounts get | It sets `scroll-snap-type: none` on the list and moves `scrollTop` every frame. The CSS keeps snapping on with `!important`. |
+
+A reel repeats when it ends. No autoscroll was found.
+
+## Structure of a reel (owner's page, 2026-12-29)
+
+```
+main[role="main"]
+  div                                    the scrolling list, as high as the window
+    div                                  one per reel, 828px each
+      div ... div[data-virtualized]      the video
+      div.html-div                       like, comment, share
+  div[role="toolbar"] > div[role="button"] ×2       the arrows
+```
+
+## Reels checked on the live site, signed out, 2026-12-29
+
+Arrow keys, Page Down, End, the wheel, the arrow buttons, `scrollTo` and a copy of the `enable_scroll_animation` code all stay on the opened reel. So do changes of window height, a narrow window, and switching hiding on and off in the middle of the queue.
+
+Signed out, Instagram uses its own copy of the viewer (`PolarisLoggedOutDesktopWWWClipsContainerImpl`) that shares the arrows and the scrolling code with the signed-in one. Not checked: anything signed in, comments, touch.
 
 ## Structure of Home (owner's page, 2026-12-29)
 
@@ -73,7 +114,7 @@ div.html-div
 
 - **Suggested posts above the end stay.** The owner asked for the feed to end at "You're all caught up" and confirmed this on 2026-12-29.
 - **The "Suggested for you" box on the right goes; the rest of that column stays.** It stayed at first because it was not on the owner's list. They asked for it to go later on 2026-12-29.
-- **Only the Reels tab goes, not reels.** People send reels in messages; they open at `/reels/<id>/` or `/reel/<id>/`. A profile's own tab is `/<user>/reels/`.
+- **Only the Reels tab goes, not reels.** Only moving on from an opened reel is blocked (asked for by the owner on 2026-12-29). People send reels in messages; they open at `/reels/<id>/` or `/reel/<id>/`. A profile's own tab is `/<user>/reels/`.
 - **All parts apply to every page.** A post or story opened from Home changes the address while the feed stays underneath.
 - **No notice.** Instagram's own message already explains why the feed ends.
 

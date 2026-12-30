@@ -20,6 +20,7 @@ The core knows nothing about particular sites. Each site is a rules file and a C
 - **Rejected: removing feed nodes.** React throws or restores them.
 - **Rejected: a MutationObserver over the whole page,** including to find boxes by their heading text. Several similar extensions do this. It runs constantly, depends on the interface language and invites feedback loops. `:has()` with link addresses and component ids has been enough. The only observer here watches that single attribute on `<html>`.
 - **`intercept`, for what CSS cannot stop.** A part can list event handlers that run before the page's own, and only while the part is hidden. Added for YouTube Shorts, where autoscroll in a background tab loads the next Short without scrolling. Use it last: whatever CSS can do survives redesigns better and undoes itself. **Rejected: blocking the wheel and keys this way,** because it misses routes nobody listed and could swallow keys the owner is typing.
+- **A mark, for what a site does not say.** Nothing on Instagram's page tells which reel is the current one, so an `intercept` handler puts `data-be-productive-keep` on it and the CSS does the rest. React leaves attributes it does not know alone. `content.js` removes the mark when hiding goes off, because the owner may move on before it comes back.
 
 ## 3. For endless lists, hide the items and keep the list element
 

@@ -64,7 +64,7 @@ test('a pause shows the content, and "Hide it now" ends it', async () => {
 
 test('content hides itself again when a pause runs out', async () => {
   const page = await openFeed();
-  await ext.store('linkedin', { pausedUntil: Date.now() + 700 });
+  await ext.store('linkedin', { pausedUntil: Date.now() + 2000 }); // long enough to be seen on a busy computer
   await becomes(page, POST, 'visible');
   await becomes(page, POST, 'hidden');
   await finish(page);

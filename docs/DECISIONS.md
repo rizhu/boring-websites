@@ -62,6 +62,10 @@ A small DevTools Protocol client (`test/chrome.mjs`) replaces Puppeteer. A fresh
 
 A selector that might catch something useful gets a guard that turns it off, and the popup then reports the part as missing. A visible distraction is a nuisance the owner will notice; a hidden invitation is a loss they will not.
 
-## 11. Git, straight to master
+## 11. "Copy page layout" in the popup
+
+Agents cannot see the owner's logged-in pages, and every repair needs their structure. The popup copies a description to the clipboard, and nothing is sent anywhere. It is built from tags, roles and hand-written names only, and a test checks that no names, text, links or ids get through. It ships with the content script because running it on demand would need the `scripting` permission.
+
+## 12. Git, straight to master
 
 The project started without version control at the owner's request. Later the same day the owner asked for git and allowed all agents to commit directly to `master`.

@@ -14,7 +14,7 @@ function addSection(site) {
     if (minutes) save({ pausedUntil: Date.now() + minutes * 60_000 });
   });
   find('.resume').addEventListener('click', () => save({}));
-  document.body.append(section);
+  document.getElementById('report').before(section);
 }
 
 async function render() {
@@ -45,20 +45,30 @@ async function checkCurrentTab() {
   const site = sites.find(({ hosts }) => hosts.includes(url.host));
   if (!site) return;
   document.querySelector(`#${site.id} input`).focus();
-  if (partsAt(site, url).length === 0) return;
 
   let text = '';
   try {
     const { hiding, missing } = await chrome.tabs.sendMessage(tab.id, 'status');
+    offerLayout(tab.id);
     if (hiding && missing.length > 0) {
       text = `Can't find the ${missing.join(' or ')} on this page. The site may have changed its layout; see docs/sites/${site.id}.md.`;
     }
   } catch {
-    text = 'Reload this tab to apply the extension.';
+    if (partsAt(site, url).length > 0) text = 'Reload this tab to apply the extension.';
   }
   const warning = document.querySelector(`#${site.id} .warning`);
   warning.textContent = text;
   warning.hidden = !text;
+}
+
+// Lets the owner report a leftover without opening DevTools. See describe-page.js for what it copies.
+function offerLayout(tabId) {
+  const report = document.getElementById('report');
+  report.hidden = false;
+  report.querySelector('button').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(await chrome.tabs.sendMessage(tabId, 'layout'));
+    report.querySelector('span').textContent = 'Copied. Paste it to your agent. It has no names or post text.';
+  });
 }
 
 sites.forEach(addSection);

@@ -11,7 +11,7 @@ Everything else stays. To repair the selectors, follow "Repairing a site" in `AG
 
 ## Selectors in use
 
-LinkedIn changes its markup without notice. Check the dates before trusting this. This project has not confirmed any of them on a logged-in page itself (as of 2026-12-29).
+LinkedIn changes its markup without notice. Check the dates before trusting this. On 2026-12-29 the owner confirmed on the live site that `feed`, `games` and `follow` work, and that `suggestions` does not. Which selector of each list matched is not known.
 
 ### feed
 
@@ -45,7 +45,9 @@ LinkedIn changes its markup without notice. Check the dates before trusting this
 |---|---|---|
 | 1 | `[data-sdui-screen$="mynetwork.Grow"]`, unless it contains invitations | Seen live on 2026-11-23 by tweaks-for-linkedin, on an account with no pending invitations |
 
-This is the least certain part. Nobody recorded the invitations and this container on the same page, so the selector gives up if it finds either `componentkey="pending-invitations-preview"` (live-tested by shbernal/linkedin-feed-blocker) or a link to the invitation manager inside. The popup then says it "can't find the endless suggestions". If that happens, run the probe: `namedElements` shows how the two are nested.
+**This rule fails on the live site** (owner, 2026-12-29): the list still shows. The likely cause, not yet confirmed, is that the container also holds the invitations, so the guard described here backs off. Get a copied page layout before changing it. Do not guess: hiding the people while the element that triggers loading stays visible could make LinkedIn load more without end from the owner's account.
+
+Nobody recorded the invitations and this container on the same page, so the selector gives up if it finds either `componentkey="pending-invitations-preview"` (live-tested by shbernal/linkedin-feed-blocker) or a link to the invitation manager inside. The popup then says it "can't find the endless suggestions". If that happens, `namedElements` in the copied page layout shows how the two are nested.
 
 ## Structure of Home (2026-11-23 to 2026-12-16)
 

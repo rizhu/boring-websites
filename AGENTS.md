@@ -15,17 +15,17 @@ Plain Manifest V3. No build step, no dependencies, no `npm install`.
 | `extension/content.js` | Runs on every supported site. Works out the state and lists the parts to hide in `<html data-be-productive="feed games">` |
 | `extension/sites/<id>.js` | One site's rules: hosts, an optional redirect, and its parts (each with an id, a page test and selectors) |
 | `extension/sites/<id>.css` | One rule per part, active while the attribute lists that part |
-| `extension/popup.*` | One section per site: on/off switch, 5 and 15 minute pauses, warnings |
+| `extension/describe-page.js` | Describes a live page's structure without its content; behind "Copy page layout" in the popup |
+| `extension/popup.*` | One section per site: on/off switch, 5 and 15 minute pauses, warnings, "Copy page layout" |
 | `test/unit.test.mjs` | Fast checks, including that every site is wired up completely |
 | `test/core.test.mjs` | Shared behaviour in real Chrome |
 | `test/sites/<id>.test.mjs` | One site's behaviour in real Chrome, using `test/fixtures/<id>/` |
 | `test/harness.mjs`, `test/chrome.mjs` | Browser test helpers, DevTools Protocol client |
-| `tools/probe-dom.js` | Describes a live page's structure without its content |
 | `docs/sites/<id>.md` | A site's markup, evidence, decisions and repair notes |
 | `docs/DECISIONS.md` | Why the extension is built this way, and what was rejected |
 | `docs/LESSONS.md` | Mistakes already made, here and in similar projects |
 
-`core.js`, `content.js` and `popup.js` must not mention any site by name.
+`core.js`, `content.js`, `describe-page.js` and `popup.js` must not mention any site by name.
 
 Settings live in `chrome.storage.local` as `{ <site id>: { enabled, pausedUntil } }`, with `pausedUntil` in epoch ms and 0 for none. The flow is popup → storage → `content.js` in every open tab → attribute → CSS.
 
@@ -43,7 +43,7 @@ The owner allows every agent to commit directly to `master`, without asking, bra
 ## Adding a site
 
 1. Agree on what is useful and what is not. Hide only the second part.
-2. Get the real structure: run `tools/probe-dom.js` on the live page. Do not write selectors from memory.
+2. Get the real structure. The popup button only works on supported sites, so ask the owner to paste `extension/describe-page.js` into the DevTools console on the live page and run `copy(BP.describePage())`. Do not write selectors from memory.
 3. Add `extension/sites/<id>.js` and `<id>.css`, using the LinkedIn pair as the pattern. The id becomes an HTML id and a storage key, so use lowercase letters and hyphens.
 4. Add an entry to `content_scripts` in `manifest.json` and a `<script>` line in `popup.html`.
 5. Add `docs/sites/<id>.md`, `test/fixtures/<id>/` and `test/sites/<id>.test.mjs`.
@@ -60,7 +60,7 @@ Add a part to the site's `.js` and a matching rule to its `.css`, then extend it
 "The feed is showing again" usually means the site changed its markup.
 
 1. Rule out the simple causes: hiding is on, no pause is running, and the tab was reloaded after the extension was. The popup reports a stale tab or a missing feed when opened on the affected page.
-2. Run `tools/probe-dom.js` on the live page while the feed is visible. Without access to a logged-in browser, ask the owner to paste it into the DevTools console and send back the output, which contains no post text or names.
+2. Ask the owner to open the popup on the affected page, click "Copy page layout" and paste the result to you. It contains no names or post text. `parts` shows how many elements each current selector matches, and `after` shows what follows a list, such as an element that triggers loading.
 3. Pick a feed from `likelyFeeds`: usually the most children, and by far the tallest. For a box, look through `namedElements`. Prefer `data-testid`, then `role` with landmarks. Never use hashed class names such as `cvajv0`.
 4. Change the fixture to the new structure first and watch the tests fail. Then update the part's selectors in the site's `.js` and `.css`; a unit test keeps the two identical.
 5. Record the date and evidence in `docs/sites/<id>.md`, and drop selectors that are clearly dead.
@@ -76,6 +76,7 @@ Add a part to the site's `.js` and a matching rule to its `.css`, then extend it
 
 | Site | Tests | Confirmed on the live site |
 |---|---|---|
-| LinkedIn, all four parts | pass in Chrome 159, 2026-12-29 | **not yet**; selectors come from other projects' live inspections |
+| LinkedIn `feed`, `games`, `follow` | pass in Chrome 159, 2026-12-29 | yes, by the owner on 2026-12-29 |
+| LinkedIn `suggestions` | pass in Chrome 159, 2026-12-29 | **does not work**: the owner still sees the list (2026-12-29). Waiting for a copied page layout. |
 
 Update this table once someone confirms a site.

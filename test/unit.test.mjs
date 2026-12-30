@@ -29,7 +29,7 @@ test('wiring: the manifest has one matching entry per site', () => {
   const expected = sites.map(({ id, hosts }) => ({
     matches: hosts.map((host) => `https://${host}/*`),
     css: [`sites/${id}.css`],
-    js: ['core.js', `sites/${id}.js`, 'content.js'],
+    js: ['core.js', `sites/${id}.js`, 'describe-page.js', 'content.js'],
     run_at: 'document_start',
   }));
   assert.deepEqual(manifest.content_scripts.toSorted(byMatch), expected.toSorted(byMatch));

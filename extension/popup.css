@@ -89,6 +89,21 @@ button:hover {
   color: var(--warn);
 }
 
+#report {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+
+#report button {
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  font-size: 12px;
+  text-decoration: underline;
+}
+
 [hidden] {
   display: none !important;
 }

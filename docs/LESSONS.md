@@ -4,6 +4,8 @@ Mistakes that already cost time. Add new ones at the top of the right section, w
 
 ## From building this project
 
+- **2026-12-29: instructions that need DevTools do not get followed.** The owner was asked to paste a script into the console and send the output; they reported the problem but skipped that step. "Copy page layout" in the popup replaced it. Make reporting one click.
+- **2026-12-29: a rule stitched together from two sources failed on the live site.** The LinkedIn `suggestions` selector combined two projects' notes, neither of which had seen the invitations and the list together. The rules that copied one project's live structure all worked.
 - **2026-12-29: overlapping selectors hide dead ones.** With several selectors per part, deleting one broke no test because another still matched. Give each selector a fixture variant that only it can match, then delete it and check that a test fails.
 - **2026-12-29: Chrome refuses JavaScript through AppleScript** unless "Allow JavaScript from Apple Events" is on in View > Developer. It is off on the owner's machine. That is a security setting, so ask instead of switching it on.
 - **2026-12-29: top-level `const` in site files would collide.** Classic scripts in the popup share one global scope, so site files wrap their helpers in braces.

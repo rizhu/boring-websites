@@ -1,29 +1,52 @@
 <!doctype html>
-<!-- My Network. Suggestions structure recorded live on 2026-11-23, invitations on or before
-     2026-12-13, by different projects; see docs/sites/linkedin.md. Content is invented. -->
+<!-- My Network. Structure copied from the owner's live page on 2026-12-29 with "Copy page layout";
+     see docs/sites/linkedin.md. Content is invented. -->
 <html lang="en">
   <head><title>Grow | LinkedIn</title></head>
   <body>
     <main id="workspace" style="height: 800px; overflow: auto">
       <aside aria-label="Sidebar"><div><div><div id="manage-card"><p>Manage my network</p></div></div></div></aside>
-      <section aria-label="Primary content">
-        <section id="invitations" componentkey="pending-invitations-preview">
-          <h2>Invitations</h2><a href="/mynetwork/invitation-manager/">Show all</a>
-          <div role="list"><div data-display-contents="true" style="display: contents">
-            <div role="listitem"><a href="/in/recruiter/">A recruiter</a><button>Accept</button></div>
-          </div></div>
-        </section>
-        <section id="people-module" componentkey="auto-component-1"><h2>People you may know from Example</h2></section>
-        <div data-sdui-screen="com.linkedin.sdui.flagshipnav.mynetwork.Grow">
-          <h2>Suggestions for you</h2>
-          <div role="list" style="display: grid; grid-template-columns: repeat(3, 1fr)">
-            <div data-display-contents="true" style="display: contents" class="suggestion">
-              <div role="listitem" style="height: 300px"><a href="/in/one/"><p>Person One</p></a><button>Connect</button></div>
+      <section aria-label="Primary content"><div>
+        <div data-sdui-screen="com.linkedin.sdui.flagshipnav.mynetwork.Grow"><div data-display-contents="true" style="display: contents">
+          <div data-testid="lazy-column" data-component-type="LazyColumn" componentkey="k1">
+            <div data-display-contents="true" style="display: contents">
+              <section id="invitations" componentkey="pending-invitations-preview"><div>
+                <div id="MyNetwork_InvitationsPreview" componentkey="MyNetwork_InvitationsPreview"><div componentkey="k2">
+                  <div><a componentkey="pending-invitations-headline-ref-key" href="/mynetwork/invitation-manager/">Invitations</a></div>
+                  <div role="list" data-testid="lazy-column" data-component-type="LazyColumn">
+                    <hr role="presentation">
+                    <div data-display-contents="true" style="display: contents">
+                      <div role="listitem"><a href="/in/recruiter/">A recruiter</a><button>Accept</button></div>
+                    </div>
+                  </div>
+                </div></div>
+              </div></section>
             </div>
-            <div class="sentinel" style="min-height: 1px"></div>
+            <section id="card-module"><p>A card</p></section>
+            <div data-display-contents="true" style="display: contents">
+              <section id="carousel-module" componentkey="k3"><div><div><div data-testid="carousel-container"><p>A carousel</p></div></div></div></section>
+            </div>
+            <div data-display-contents="true" style="display: contents">
+              <section id="people-module" componentkey="k4"><div>
+                <h2>People you may know from Example</h2>
+                <div role="list"><div data-display-contents="true" style="display: contents"><div role="listitem">Person Zero</div></div></div>
+              </div></section>
+            </div>
+            <div data-display-contents="true" style="display: contents">
+              <section id="suggestions" componentkey="k5"><div>
+                <h2>Suggestions for you</h2>
+                <div role="list" style="display: grid; grid-template-columns: repeat(3, 1fr)">
+                  <div data-display-contents="true" style="display: contents" class="suggestion">
+                    <div role="listitem" componentkey="k6" style="height: 300px"><a href="/in/one/"><p>Person One</p></a><button>Connect</button></div>
+                  </div>
+                  <div class="sentinel" style="min-height: 1px"></div>
+                </div>
+              </div></section>
+            </div>
           </div>
-        </div>
-      </section>
+        </div></div>
+      </div></section>
+      <footer></footer>
     </main>
     <script>
       window.loads = 0;

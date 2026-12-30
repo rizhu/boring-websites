@@ -112,21 +112,29 @@ test('hides the puzzle games and "Add to your feed" on Home, but not LinkedIn Ne
 test('hides the endless suggestions on My Network and stops them loading', async () => {
   const page = await ext.open(NETWORK, network);
   assert.equal(await visible(page, SUGGESTION), false);
-  for (const part of [INVITATION, '#people-module', '#manage-card']) assert.equal(await visible(page, part), true, part);
-  const notice = await page.eval(`getComputedStyle(document.querySelector('[data-sdui-screen]'), '::before').content`);
+  assert.equal(await visible(page, '#suggestions h2'), false);
+  for (const part of [INVITATION, '#card-module p', '#carousel-module p', '#people-module [role=listitem]', '#manage-card']) {
+    assert.equal(await visible(page, part), true, part);
+  }
+  const notice = await page.eval(`getComputedStyle(document.querySelector('#suggestions'), '::before').content`);
   assert.match(notice, /Suggestions hidden/);
   await new Promise((resolve) => setTimeout(resolve, 300));
   assert.equal(await page.eval('loads'), 0);
   await ext.store('linkedin', { enabled: false });
   await becomes(page, SUGGESTION, 'visible');
+  await waitFor(() => page.eval('loads > 0'), 'the visible suggestions to load more people');
   await finish(page);
 });
 
-test('never hides invitations, even if LinkedIn moves them in with the suggestions', async () => {
+test('never hides invitations, even if LinkedIn gives them the place and shape of the suggestions', async () => {
+  const [, suggestions] = network.match(/(<section id="suggestions"[\s\S]*?<\/section>)/);
+  const [, invitations] = network.match(/(<section id="invitations"[\s\S]*?<\/section>)/);
+  const [, item] = invitations.match(/(<div role="listitem">[\s\S]*?<\/div>)/);
+  const moved = network.replace(invitations, '').replace(suggestions, `
+    <section id="invitations" componentkey="pending-invitations-preview"><div>
+      <a href="/mynetwork/invitation-manager/">Invitations</a><div role="list">${item}</div>
+    </div></section><i class="sentinel"></i>`);
   // Either marker alone must be enough to protect them.
-  const moved = network
-    .replace('<section aria-label="Primary content">', '<section aria-label="Primary content" data-sdui-screen="x.mynetwork.Grow">')
-    .replace('data-sdui-screen="com.linkedin.sdui.flagshipnav.mynetwork.Grow"', '');
   for (const html of [
     moved,
     moved.replace('componentkey="pending-invitations-preview"', ''),
@@ -139,6 +147,13 @@ test('never hides invitations, even if LinkedIn moves them in with the suggestio
     await finish(popup);
     await finish(page);
   }
+
+  // Without either marker the rule does match, so the checks above test the guards themselves.
+  const unmarked = await ext.open(NETWORK, moved
+    .replace('componentkey="pending-invitations-preview"', '')
+    .replace('/mynetwork/invitation-manager/', '/somewhere/'));
+  assert.equal(await visible(unmarked, INVITATION), false);
+  await finish(unmarked);
 });
 
 test('a notification link opens the post itself, unless hiding is off', async () => {

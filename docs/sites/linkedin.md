@@ -11,7 +11,7 @@ Everything else stays. To repair the selectors, follow "Repairing a site" in `AG
 
 ## Selectors in use
 
-LinkedIn changes its markup without notice. Check the dates before trusting this. On 2026-12-29 the owner confirmed on the live site that `feed`, `games` and `follow` work, and that `suggestions` does not. Which selector of each list matched is not known.
+LinkedIn changes its markup without notice. Check the dates before trusting this. On 2026-12-29 the owner confirmed on the live site that `feed`, `games` and `follow` work. `suggestions` was rewritten that day and is not confirmed yet. Which selector of each list matched is not known.
 
 ### feed
 
@@ -43,11 +43,12 @@ LinkedIn changes its markup without notice. Check the dates before trusting this
 
 | Order | Selector | Evidence |
 |---|---|---|
-| 1 | `[data-sdui-screen$="mynetwork.Grow"]`, unless it contains invitations | Seen live on 2026-11-23 by tweaks-for-linkedin, on an account with no pending invitations |
+| 1 | `[data-sdui-screen$="mynetwork.Grow"] [data-testid="lazy-column"] > :last-child > section:has(> div > [role="list"])`, unless it is the invitations | The owner's live page, copied on 2026-12-29. Not yet confirmed to work there. |
 
-**This rule fails on the live site** (owner, 2026-12-29): the list still shows. The likely cause, not yet confirmed, is that the container also holds the invitations, so the guard described here backs off. Get a copied page layout before changing it. Do not guess: hiding the people while the element that triggers loading stays visible could make LinkedIn load more without end from the owner's account.
-
-Nobody recorded the invitations and this container on the same page, so the selector gives up if it finds either `componentkey="pending-invitations-preview"` (live-tested by shbernal/linkedin-feed-blocker) or a link to the invitation manager inside. The popup then says it "can't find the endless suggestions". If that happens, `namedElements` in the copied page layout shows how the two are nested.
+- **Why the last block:** the page is one column of blocks, and the endless list is the last. The blocks between the invitations and the list have no recorded name, and some may have the same shape as the list, so position is the only known difference.
+- **Invitations are protected twice:** by `componentkey="pending-invitations-preview"` and by a link to the invitation manager. Either one alone switches the rule off, and the popup then says it "can't find the endless suggestions".
+- **Loading:** in the copied layout nothing follows the list except an empty footer, so the element that triggers loading should be inside the hidden section. This is an inference: the layout does not show what triggers loading. If the owner reports a slow or busy My Network page, check this first.
+- **The first rule (until 1.3.0) failed.** It took the whole `mynetwork.Grow` container for the list. The container also holds the invitations, so the guard always switched the rule off.
 
 ## Structure of Home (2026-11-23 to 2026-12-16)
 
@@ -68,15 +69,27 @@ main#workspace                                   the scrolling element
 
 Where LinkedIn News sits in the right column was not recorded, so its place in the fixture is a guess.
 
-## Structure of My Network (2026-11-23)
+## Structure of My Network (owner's page, 2026-12-29)
 
 ```
-section                                          the main column
-  section[componentkey="pending-invitations-preview"]
-  section[componentkey^="auto-component-"]       "People you may know from ...", a puzzle, Premium
-  div[data-sdui-screen$="mynetwork.Grow"]
-    div[role=list] > div[data-display-contents] > div[role=listitem]     one person each
+section[aria-label="Primary content"] > div
+  div[data-sdui-screen$="mynetwork.Grow"] > div[data-display-contents]
+    div[data-testid="lazy-column"][data-component-type="LazyColumn"]          6 blocks, 9968px in total
+      div[data-display-contents]
+        section[componentkey="pending-invitations-preview"]                   387px
+          div > div#MyNetwork_InvitationsPreview > div
+            div > a[componentkey="pending-invitations-headline-ref-key"]
+            div[role=list][data-testid="lazy-column"]                         a second lazy-column
+      section                                                                 124px, content unknown
+      div[data-display-contents]                                              three of these; one holds a carousel
+      div[data-display-contents]                                              the last block
+        section[componentkey] > div
+          div[role=list]                                                      108 children, 7857px
+            div[data-display-contents] > div[role=listitem]                   one person each
+footer                                                                        0px
 ```
+
+`display: contents` wrappers report a height of 0px. "Copy page layout" lists identical paths once, so other blocks shaped like the endless list would not show up separately. The heading "Suggestions for you" is not in the copy, because text is left out; the fixture puts it inside the last section.
 
 ## Decisions
 
@@ -84,7 +97,7 @@ section                                          the main column
 - **Notification links go to the post.** Some open `/feed/?highlightedUpdateUrn=...`, the full feed with one post on top. With the feed hidden that is a dead end, so the extension opens `/feed/update/<urn>/`. The URN must match a strict pattern before it goes into a URL.
 - **"Start a post" is hidden with the feed.** It sits inside the feed list. Keeping it would depend on its position (first child) or its English label, and both can change. A 5 minute pause covers posting. Revisit if the owner posts often.
 - **LinkedIn News stays.** The owner listed what should go, and News was not on the list.
-- **Only the endless list goes from My Network.** The short modules above it ("People you may know from ...", a puzzle card) were not on the list either. Their hook is `section[componentkey="pending-invitations-preview"] ~ section`.
+- **Only the endless list goes from My Network.** The short modules above it ("People you may know from ...", a puzzle card) were not on the list either.
 - **The other My Network tabs are untouched,** including the invitation manager.
 
 ## Traps

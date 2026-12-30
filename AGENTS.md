@@ -77,6 +77,6 @@ Add a part to the site's `.js` and a matching rule to its `.css`, then extend it
 | Site | Tests | Confirmed on the live site |
 |---|---|---|
 | LinkedIn `feed`, `games`, `follow` | pass in Chrome 159, 2026-12-29 | yes, by the owner on 2026-12-29 |
-| LinkedIn `suggestions` | pass in Chrome 159, 2026-12-29 | **does not work**: the owner still sees the list (2026-12-29). Waiting for a copied page layout. |
+| LinkedIn `suggestions` | pass in Chrome 159, 2026-12-29 | not yet. The first rule failed; 1.3.1 is built from the layout the owner copied on 2026-12-29. Waiting for them to check it. |
 
 Update this table once someone confirms a site.

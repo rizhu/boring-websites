@@ -48,10 +48,10 @@
         id: 'suggestions',
         name: 'endless suggestions',
         on: network,
-        // The :not() means that if this container ever includes the invitations, nothing is hidden
-        // and the popup reports it. Losing an invitation is worse than seeing suggestions.
+        // The last block of the column that also holds the invitations. The :not() keeps those
+        // safe if they are ever last: losing an invitation is worse than seeing suggestions.
         selectors: [
-          '[data-sdui-screen$="mynetwork.Grow"]:not(:has([componentkey="pending-invitations-preview"], a[href*="/invitation-manager"]))',
+          '[data-sdui-screen$="mynetwork.Grow"] [data-testid="lazy-column"] > :last-child > section:has(> div > [role="list"]):not([componentkey="pending-invitations-preview"], :has(a[href*="/invitation-manager"]))',
         ],
       },
     ],

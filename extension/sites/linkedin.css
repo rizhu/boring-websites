@@ -25,7 +25,7 @@ html[data-be-productive~="feed"] :is(
 }
 
 html[data-be-productive~="suggestions"] :is(
-  [data-sdui-screen$="mynetwork.Grow"]:not(:has([componentkey="pending-invitations-preview"], a[href*="/invitation-manager"]))
+  [data-sdui-screen$="mynetwork.Grow"] [data-testid="lazy-column"] > :last-child > section:has(> div > [role="list"]):not([componentkey="pending-invitations-preview"], :has(a[href*="/invitation-manager"]))
 ) {
   > * {
     display: none !important;

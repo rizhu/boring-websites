@@ -174,18 +174,18 @@ test('hides each page\'s own parts while following single-page navigation', asyn
   await becomes(page, POST, 'visible');
   await page.eval(`history.pushState({}, '', '/feed/')`);
   await becomes(page, POST, 'hidden');
-  assert.equal(await page.eval('document.documentElement.dataset.beProductive'), 'feed games follow');
+  assert.equal(await page.eval('document.documentElement.dataset.boringWebsites'), 'feed games follow');
   await page.eval(`history.pushState({}, '', '/mynetwork/grow/')`);
   await becomes(page, POST, 'visible');
-  assert.equal(await page.eval('document.documentElement.dataset.beProductive'), 'suggestions');
+  assert.equal(await page.eval('document.documentElement.dataset.boringWebsites'), 'suggestions');
   await page.eval('history.go(-2)');
-  await waitFor(() => page.eval(`!('beProductive' in document.documentElement.dataset)`), 'nothing to be hidden');
+  await waitFor(() => page.eval(`!('boringWebsites' in document.documentElement.dataset)`), 'nothing to be hidden');
   await finish(page);
 });
 
 test('stays hidden when the page strips attributes from <html>', async () => {
   const page = await openFeed();
-  await page.eval(`document.documentElement.removeAttribute('data-be-productive')`);
+  await page.eval(`document.documentElement.removeAttribute('data-boring-websites')`);
   await becomes(page, POST, 'hidden');
   await finish(page);
 });

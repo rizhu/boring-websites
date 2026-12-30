@@ -1,10 +1,10 @@
 /*
- * content.js lists the parts to hide on this page in <html data-be-productive="...">.
+ * content.js lists the parts to hide on this page in <html data-boring-websites="...">.
  * Keep each selector list identical to the part's `selectors` in reddit.js.
  */
 
 /* Hide the posts, not the list, so it can show a notice through ::before. */
-html[data-be-productive~="feed"] :is(
+html[data-boring-websites~="feed"] :is(
   #siteTable
 ) {
   > * {
@@ -12,7 +12,7 @@ html[data-be-productive~="feed"] :is(
   }
 
   &::before {
-    content: "Feed hidden by Be Productive";
+    content: "Feed hidden by Boring Websites";
     display: block;
     padding: 32px 16px;
     text-align: center;
@@ -21,14 +21,14 @@ html[data-be-productive~="feed"] :is(
   }
 }
 
-html[data-be-productive~="top-bar"] :is(
+html[data-boring-websites~="top-bar"] :is(
   #sr-header-area .sr-list,
   #sr-more-link
 ) {
   display: none !important;
 }
 
-html[data-be-productive~="all-link"] :is(
+html[data-boring-websites~="all-link"] :is(
   .listing-chooser li:has(> a[href$="/r/all/"])
 ) {
   display: none !important;

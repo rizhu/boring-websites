@@ -1,4 +1,4 @@
-# Be Productive: agent guide
+# Boring Websites: agent guide
 
 A Chrome extension for sites that are useful but also waste the owner's time. For each site it removes the doomscrolling part and keeps the rest working. On LinkedIn the home feed, puzzle games, "Add to your feed" box and endless people suggestions are hidden, while messages, invitations, notifications, jobs and profiles stay. On Instagram the Reels tab, the suggested posts after "You're all caught up", the "Suggested for you" box beside the feed and the stories already seen are hidden, and a reel that is opened does not lead to the next. On YouTube the Shorts entry in the sidebar, the whole Home feed, the suggestions beside a video and all comments on videos and Shorts are hidden, and a Short that is opened does not lead to the next. On Reddit's old layout the Home feed, r/all, r/popular and the row of subreddits at the top are hidden.
 
@@ -12,7 +12,7 @@ Plain Manifest V3. No build step, no dependencies, no `npm install`.
 |---|---|
 | `extension/` | The folder Chrome loads. Only shipped files go here. |
 | `extension/core.js` | Site registry, default settings, the "is it hiding now" rule, the "which swipe is next" rule and the "which parts are on this page" rule |
-| `extension/content.js` | Runs on every supported site. Works out the state and lists the parts to hide in `<html data-be-productive="feed games">` |
+| `extension/content.js` | Runs on every supported site. Works out the state and lists the parts to hide in `<html data-boring-websites="feed games">` |
 | `extension/sites/<id>.js` | One site's rules: hosts, its parts (each with an id, a page test, selectors and optionally `intercept` or `check`), and the optional hooks `redirect` and `startOver` |
 | `extension/sites/<id>.css` | One rule per part, active while the attribute lists that part |
 | `extension/describe-page.js` | Describes any live page's structure without its content; the popup runs it for "Copy page layout" |

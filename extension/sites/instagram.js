@@ -15,13 +15,13 @@
   // Nothing in the page says which reel is the current one, so mark the one in view for the CSS.
   function keepReelInView() {
     const list = document.querySelector('main > div');
-    if (!list || list.querySelector(':scope > [data-be-productive-keep]')) return;
+    if (!list || list.querySelector(':scope > [data-boring-websites-keep]')) return;
     // Other pages have a "main > div" too, but only the list of reels snaps.
     if (!getComputedStyle(list).scrollSnapType.startsWith('y')) return;
     const box = list.getBoundingClientRect();
     const middle = box.top + box.height / 2;
     const reel = [...list.children].find((el) => el.getBoundingClientRect().bottom > middle);
-    if (reel) reel.dataset.beProductiveKeep = '';
+    if (reel) reel.dataset.boringWebsitesKeep = '';
   }
 
   // Whoever has a new story gets a colored ring: pink, or green for close friends. Once seen, it is
@@ -56,7 +56,7 @@
       return drawing ? [{ el, color: ringColor(drawing), place: parseFloat(el.style.transform.split('translateX(')[1]) }] : [];
     });
     for (const { el, color, place } of stories) {
-      if (el.dataset.beProductiveRing !== color) el.dataset.beProductiveRing = color;
+      if (el.dataset.boringWebsitesRing !== color) el.dataset.boringWebsitesRing = color;
       if (color === 'grey') hiddenPlaces.add(place);
       else hiddenPlaces.delete(place);
     }
@@ -64,7 +64,7 @@
     const width = Math.min(...places.slice(1).map((place, i) => place - places[i]));
     for (const { el, place } of stories) {
       const before = [...hiddenPlaces].filter((hidden) => hidden < place).length;
-      el.style.setProperty('--be-productive-shift', before > 0 ? `${-before * width}px` : '0px');
+      el.style.setProperty('--boring-websites-shift', before > 0 ? `${-before * width}px` : '0px');
     }
   }
 
@@ -134,7 +134,7 @@
         // The list, found by the arrows after it, or in a narrow window by the reel marked below.
         selectors: [
           'main > div:has(+ [role="toolbar"])',
-          'main > div:has(> [data-be-productive-keep])',
+          'main > div:has(> [data-boring-websites-keep])',
         ],
         intercept: {
           // Not before a reel plays: Instagram may still be scrolling to the one that was opened.

@@ -181,7 +181,7 @@ globalThis.BP.describePage = (site) => {
   return JSON.stringify({
     host: location.host,
     page: `/${segments(location).map((segment) => (SEGMENTS.has(segment) ? segment : '*')).join('/')}`,
-    hiding: document.documentElement.dataset.beProductive ?? 'nothing',
+    hiding: document.documentElement.dataset.boringWebsites ?? 'nothing',
     // How many elements each selector of this page's parts matches.
     parts: site && Object.fromEntries(globalThis.BP.partsAt(site, location).map(({ id, selectors }) =>
       [id, selectors.map((selector) => document.querySelectorAll(selector).length)])),

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Be Productive",
-  "version": "1.15.0",
+  "name": "Boring Websites",
+  "version": "1.16.0",
   "description": "Removes endless feeds from sites you still need, and keeps the useful parts working.",
   "minimum_chrome_version": "123",
   "permissions": ["storage", "activeTab", "scripting"],
@@ -13,7 +13,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Be Productive"
+    "default_title": "Boring Websites"
   },
   "commands": {
     "_execute_action": {

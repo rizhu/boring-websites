@@ -1,5 +1,5 @@
 // Decides which distracting parts of this page to hide and lists their ids in
-// <html data-be-productive="...">. The site's CSS file does the hiding. Knows no site by name.
+// <html data-boring-websites="...">. The site's CSS file does the hiding. Knows no site by name.
 (() => {
   const { sites, DEFAULTS, isHiding, partsAt } = globalThis.BP;
   const [site] = sites; // the manifest loads exactly one site file per page
@@ -17,12 +17,12 @@
     const hiding = settings === null || isHiding(settings, now);
     const parts = hiding ? partsAt(site, location).map(({ id }) => id).join(' ') : '';
 
-    if (parts && root.dataset.beProductive !== parts) root.dataset.beProductive = parts;
-    if (!parts && 'beProductive' in root.dataset) delete root.dataset.beProductive;
+    if (parts && root.dataset.boringWebsites !== parts) root.dataset.boringWebsites = parts;
+    if (!parts && 'boringWebsites' in root.dataset) delete root.dataset.boringWebsites;
 
     // Parts can mark the one item of a list that stays. By the time hiding resumes, the owner may
     // have moved on, and an old mark would pull them back.
-    if (!hiding) document.querySelectorAll('[data-be-productive-keep]').forEach((el) => delete el.dataset.beProductiveKeep);
+    if (!hiding) document.querySelectorAll('[data-boring-websites-keep]').forEach((el) => delete el.dataset.boringWebsitesKeep);
 
     if (hiding && settings !== null) {
       const target = site.redirect?.(location);
@@ -56,7 +56,7 @@
   document.addEventListener('visibilitychange', apply);
 
   // Lets a hidden part handle events before the page sees them, for what CSS cannot stop.
-  const isHidden = (id) => root.dataset.beProductive?.split(' ').includes(id);
+  const isHidden = (id) => root.dataset.boringWebsites?.split(' ').includes(id);
   for (const { id, intercept = {} } of site.parts) {
     for (const [type, handle] of Object.entries(intercept)) {
       addEventListener(type, (event) => {
@@ -74,7 +74,7 @@
   }
 
   // React can strip unknown attributes from <html> when it re-renders the document.
-  new MutationObserver(apply).observe(root, { attributeFilter: ['data-be-productive'] });
+  new MutationObserver(apply).observe(root, { attributeFilter: ['data-boring-websites'] });
 
   // The popup asks for "status" so it can warn when the site's markup no longer matches.
   chrome.runtime.onMessage.addListener((message, _sender, reply) => {
@@ -83,6 +83,6 @@
       .filter(({ optional, expectedOn }) => !optional && (expectedOn?.(location) ?? true))
       .filter(({ selectors }) => !document.querySelector(selectors.join(',')))
       .map(({ name }) => name);
-    reply({ hiding: 'beProductive' in root.dataset, missing });
+    reply({ hiding: 'boringWebsites' in root.dataset, missing });
   });
 })();

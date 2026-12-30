@@ -24,7 +24,7 @@ const animated = (act) => async (page) => {
   await act(page);
 };
 
-const locked = (page) => waitFor(() => page.eval(`Boolean(document.querySelector('[data-be-productive-keep]'))`), 'the reel to be marked');
+const locked = (page) => waitFor(() => page.eval(`Boolean(document.querySelector('[data-boring-websites-keep]'))`), 'the reel to be marked');
 const current = (page) => page.eval('[index, location.pathname, Math.round(list.scrollTop / list.clientHeight * 100) / 100].join()');
 async function moves(page, act) {
   const before = await current(page);
@@ -57,7 +57,7 @@ for (const [name, act] of Object.entries(WAYS)) {
     assert.equal(await moves(page, act), false);
     assert.equal(await page.eval('index'), 2, 'the reel that was opened');
     await ext.store('instagram', { enabled: false });
-    await waitFor(() => page.eval(`!('beProductive' in document.documentElement.dataset)`), 'hiding to stop');
+    await waitFor(() => page.eval(`!('boringWebsites' in document.documentElement.dataset)`), 'hiding to stop');
     assert.equal(await moves(page, act), true, 'the fixture must be able to move');
     await finish(page);
   });
@@ -140,7 +140,7 @@ test('a video playing in the feed or a message marks nothing', async () => {
     const page = await ext.open(`https://www.instagram.com/${path}`, html);
     await page.eval(`document.querySelector('video').dispatchEvent(new Event('timeupdate'))`);
     await WAYS['the down key'](page);
-    assert.equal(await page.eval(`document.querySelectorAll('[data-be-productive-keep]').length`), 0, path);
+    assert.equal(await page.eval(`document.querySelectorAll('[data-boring-websites-keep]').length`), 0, path);
     assert.equal(await page.eval(`getComputedStyle(document.querySelector('main > div')).overflowY`), 'visible', path);
     await finish(page);
   }

@@ -1,8 +1,8 @@
 /*
- * content.js lists the parts to hide on this page in <html data-be-productive="...">.
+ * content.js lists the parts to hide on this page in <html data-boring-websites="...">.
  * Keep each selector list identical to the part's `selectors` in youtube.js.
  */
-html[data-be-productive~="shorts-tab"] :is(
+html[data-boring-websites~="shorts-tab"] :is(
   ytd-guide-entry-renderer:has(> a[href="/"]) + ytd-guide-entry-renderer:has(> a:not([href])),
   ytd-guide-section-renderer > #items > ytd-guide-entry-renderer:has(> a[title="Shorts"]),
   ytd-mini-guide-entry-renderer:has(> a[href^="/shorts"])
@@ -11,7 +11,7 @@ html[data-be-productive~="shorts-tab"] :is(
 }
 
 /* Hide the items, not the grid, so it can show a notice through ::before. */
-html[data-be-productive~="feed"] :is(
+html[data-boring-websites~="feed"] :is(
   ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
 ) {
   > * {
@@ -19,7 +19,7 @@ html[data-be-productive~="feed"] :is(
   }
 
   &::before {
-    content: "Feed hidden by Be Productive";
+    content: "Feed hidden by Boring Websites";
     display: block;
     /* The blurred strip under the search bar still leaves room for the row of topics. */
     padding: 96px 16px 32px;
@@ -30,13 +30,13 @@ html[data-be-productive~="feed"] :is(
   }
 }
 
-html[data-be-productive~="suggestions"] :is(
+html[data-boring-websites~="suggestions"] :is(
   ytd-watch-flexy #related
 ) {
   display: none !important;
 }
 
-html[data-be-productive~="comments"] :is(
+html[data-boring-websites~="comments"] :is(
   ytd-watch-flexy ytd-comments#comments,
   ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"],
   ytd-shorts #anchored-panel:has(> [target-id="engagement-panel-comments-section"][visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"]),
@@ -46,7 +46,7 @@ html[data-be-productive~="comments"] :is(
   display: none !important;
 }
 
-html[data-be-productive~="shorts-arrows"] :is(
+html[data-boring-websites~="shorts-arrows"] :is(
   ytd-shorts > .navigation-container
 ) {
   display: none !important;
@@ -57,7 +57,7 @@ html[data-be-productive~="shorts-arrows"] :is(
  * the current Short as the only snap point, every such scroll lands where it started. The other Shorts
  * keep their space, because YouTube computes positions from it.
  */
-html[data-be-productive~="shorts-queue"] :is(
+html[data-boring-websites~="shorts-queue"] :is(
   ytd-shorts #shorts-container:has(.reel-video-in-sequence-new ytd-player)
 ) {
   overflow: hidden !important;

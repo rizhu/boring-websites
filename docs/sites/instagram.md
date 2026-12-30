@@ -53,7 +53,7 @@ The same link inside the feed must not match, or it could hide a followed post. 
 
 ### seen-stories
 
-`[data-pagelet="story_tray"]` is the row. `markStories` puts `data-be-productive-ring` on each `li` and the CSS hides the grey ones.
+`[data-pagelet="story_tray"]` is the row. `markStories` puts `data-boring-websites-ring` on each `li` and the CSS hides the grey ones.
 
 The ring is a `canvas`. Its script, `PolarisStoryRing.react`, is public and shows the colors (dark theme, 2026-12-29):
 
@@ -78,7 +78,7 @@ The owner's third copy confirms the colors: 4 stories with a colored ring whose 
 | Order | Selector | Why |
 |---|---|---|
 | 1 | `main > div:has(+ [role="toolbar"])` | The scrolling list, found by the arrows after it |
-| 2 | `main > div:has(> [data-be-productive-keep])` | The same in a narrow window, once a reel is marked |
+| 2 | `main > div:has(> [data-boring-websites-keep])` | The same in a narrow window, once a reel is marked |
 
 The list has `scroll-snap-type: y mandatory`. Instagram plays whichever reel is in view and puts it in the address, so a list that cannot scroll cannot move on. No element says which reel is current. `keepReelInView` marks the one in view when it first plays or when a key is pressed, not earlier, because Instagram may still be scrolling to the reel that was opened. It marks only a list that snaps, since Home has a `main > div > div` too.
 

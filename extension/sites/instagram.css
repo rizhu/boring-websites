@@ -1,18 +1,18 @@
 /*
- * content.js lists the parts to hide on this page in <html data-be-productive="...">.
+ * content.js lists the parts to hide on this page in <html data-boring-websites="...">.
  * Keep each selector list identical to the part's `selectors` in instagram.js.
  *
  * No notice is needed: the feed ends with Instagram's own "You're all caught up", and the box
  * beside it is not something anyone would look for.
  */
-html[data-be-productive~="reels-tab"] :is(
+html[data-boring-websites~="reels-tab"] :is(
   div[data-visualcompletion="ignore-dynamic"] > div:has(> span > div > a[href="/reels/"]),
   a[href="/reels/"]
 ) {
   display: none !important;
 }
 
-html[data-be-productive~="suggested-posts"] :is(
+html[data-boring-websites~="suggested-posts"] :is(
   main div:has(img[src*="illo-confirm-refresh"]) ~ article,
   main div:has(> article) > div > div > div:has(img[src*="illo-confirm-refresh"]) + div,
   main div:has(img[src*="illo-confirm-refresh"]) + div:has(> [role="progressbar"])
@@ -23,30 +23,30 @@ html[data-be-productive~="suggested-posts"] :is(
   visibility: hidden !important;
 }
 
-html[data-be-productive~="suggested-accounts"] :is(
+html[data-boring-websites~="suggested-accounts"] :is(
   main > div > div + div > div > div:has(> div > div > div > a[href^="/explore/people/"])
 ) {
   display: none !important;
 }
 
 /* The marks come from instagram.js. Until a story has one, keep it out of sight but in its place. */
-html[data-be-productive~="seen-stories"] :is(
+html[data-boring-websites~="seen-stories"] :is(
   [data-pagelet="story_tray"]
 ) {
-  li[data-be-productive-ring="grey"] {
+  li[data-boring-websites-ring="grey"] {
     display: none !important;
   }
 
-  li:has(canvas):not([data-be-productive-ring]) {
+  li:has(canvas):not([data-boring-websites-ring]) {
     visibility: hidden !important;
   }
 
-  li[data-be-productive-ring] {
-    translate: var(--be-productive-shift) !important;
+  li[data-boring-websites-ring] {
+    translate: var(--boring-websites-shift) !important;
   }
 }
 
-html[data-be-productive~="reels-arrows"] :is(
+html[data-boring-websites~="reels-arrows"] :is(
   main > [role="toolbar"]
 ) {
   display: none !important;
@@ -57,14 +57,14 @@ html[data-be-productive~="reels-arrows"] :is(
  * snapping off to do so. With the marked reel as the only snap point, every such scroll lands where it
  * started. The other reels keep their space, so that positions still add up when hiding goes off.
  */
-html[data-be-productive~="reels-queue"] :is(
+html[data-boring-websites~="reels-queue"] :is(
   main > div:has(+ [role="toolbar"]),
-  main > div:has(> [data-be-productive-keep])
+  main > div:has(> [data-boring-websites-keep])
 ) {
   overflow: hidden !important;
   scroll-snap-type: y mandatory !important;
 
-  &:has(> [data-be-productive-keep]) > :not([data-be-productive-keep]) {
+  &:has(> [data-boring-websites-keep]) > :not([data-boring-websites-keep]) {
     visibility: hidden !important;
 
     &, * {

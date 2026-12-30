@@ -1,4 +1,4 @@
-# Be Productive
+# Boring Websites
 
 Some sites are useful and also eat your day. This Chrome extension removes the endless feed and keeps the rest.
 

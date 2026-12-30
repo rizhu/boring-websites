@@ -39,7 +39,7 @@ Settings live in `chrome.storage.local` as `{ <site id>: { enabled, pausedUntil,
 
 ## Git
 
-The owner allows every agent to commit directly to `master`, without asking, branching or opening a pull request. Run `npm test` first, keep each commit to one change, and say why in the message. There is no remote; do not add or push to one unless asked.
+The owner allows every agent to commit directly to `master`, without asking, branching or opening a pull request. Run `npm test` first, keep each commit to one change, and say why in the message. The remote is `origin`, https://github.com/rizhu/boring-websites, and it is public: never commit personal data. Push only when asked.
 
 ## Adding a site
 

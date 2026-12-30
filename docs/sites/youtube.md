@@ -4,6 +4,8 @@
 |---|---|---|
 | `shorts-tab` | every page | The "Shorts" entry in the left sidebar, wide and narrow |
 | `feed` | every page, but it only matches on Home | Everything on Home: the row of topics under the search bar (All, Music, ...), the videos and the Shorts shelves |
+| `shorts-arrows` | every page, but it only matches while watching a Short | The up and down arrows on the right |
+| `shorts-queue` | the same | Every way to get from the opened Short to another: scrolling, arrow keys, autoscroll |
 
 Everything else stays. To repair the selectors, follow "Repairing a site" in `AGENTS.md`.
 
@@ -27,6 +29,21 @@ The title alone is not enough: it stays "Shorts" in German, Arabic and Chinese, 
 
 `page-subtype` must stay in the selector. Subscriptions (`subscriptions`) and channels (`channels`) use the same elements. If it disappears, `#page-header-portal-home`, the first child of the same `ytd-browse`, also marks Home.
 
+### shorts-arrows
+
+`ytd-shorts > .navigation-container`. It holds only the two arrows.
+
+### shorts-queue
+
+`ytd-shorts #shorts-container:has(.reel-video-in-sequence-new ytd-player)`. The container is a scrolling list with about 10 to 25 Shorts and `scroll-snap-type: y mandatory`. One player moves from Short to Short, so the Short that holds `ytd-player` is the current one.
+
+| Route | What stops it |
+|---|---|
+| Wheel, touch | `overflow: hidden` on the container |
+| Arrow keys, arrow buttons, autoscroll in a visible tab | They scroll by script, which `overflow: hidden` allows. Only the current Short keeps its snap point, so the scroll lands where it started. |
+| Autoscroll in a background tab | It loads the next Short without scrolling, once the player reports the end. `intercept.timeupdate` keeps `video.loop` on, so the end never comes and the Short repeats, as it does without autoscroll. |
+| A change of window height, such as full screen | YouTube computes the wrong Short from the scroll position. It does this without the extension too. `intercept.scroll` keeps the event from it. |
+
 ## Structure (2026-12-29)
 
 ```
@@ -49,7 +66,13 @@ ytd-app > div
           ytd-rich-section-renderer                                       a Shorts shelf
           ytd-continuation-item-renderer                                  loads more when visible
     ytd-browse[page-subtype="subscriptions"]                              visited pages stay, hidden
-    ytd-watch-flexy, ytd-shorts                                           video and Shorts players
+    ytd-watch-flexy                                                       video page
+    ytd-shorts[role="main"]                                               watching a Short
+      div#shorts-container > div#shorts-inner-container                   the scrolling list
+        div.reel-video-in-sequence-new                                    one per Short, earlier ones first
+          ... ytd-reel-video-renderer ... ytd-player#player               only in the current one
+      div#shorts-panel-container > div#anchored-panel                     comments, description
+      div.navigation-container                                            the arrows
 ```
 
 ## Checked on the live site, signed out, 2026-12-29
@@ -57,17 +80,24 @@ ytd-app > div
 - Shorts is gone from both sidebars, and the other entries stay.
 - Signed out, Home has no feed. As a stand-in, a channel's grid was relabelled `page-subtype="home"`: all 27 videos went, and scrolling loaded none. With the label restored, the same scrolling loaded up to 207.
 - The notice is readable in the light and dark themes.
+- Watching a Short opened from a channel: arrow keys, wheel and changes of window height stay on it, with and without earlier Shorts in the queue. Comments open and scroll. Going back and opening another Short works.
+- Autoscroll: the setting is not offered signed out, so it was forced on with `ytcfg.data_.EXPERIMENT_FLAGS.kevlar_shorts_auto_advance_client_only = true`. With hiding off, Shorts moved on; with hiding on, they repeated, in visible and background tabs.
+- Switching hiding on or off mid-queue keeps the current Short, and YouTube's own controls work again afterwards.
 
-Not checked: the owner's signed-in Home.
+Not checked: anything signed in, including the owner's Home and their autoscroll setting; touch.
 
 ## Decisions
 
 - **One part for the whole Home grid.** The owner asked for the row of topics and the videos to go. They share one container, so one rule covers both, along with any advert above them.
 - **Videos beside and after a video stay,** as do Shorts in Subscriptions, search and channels. The owner asked about the sidebar and the feed only.
-- **`/shorts/<id>` still opens,** because people send links to them.
+- **`/shorts/<id>` still opens,** because people send links to them. Only moving on from it is blocked (asked for by the owner on 2026-12-29).
+- **The Short repeats instead of stopping.** That is YouTube's own behavior without autoscroll.
 
 ## Traps
 
 - **The address changes before the page does.** Home stayed on screen for 78 ms to 426 ms after the address had moved on. A rule tied to the address `/` flashes the feed on the way out, so `feed` is on everywhere and `expectedOn` limits only the popup's warning.
 - **Color variables get renamed.** `--yt-spec-text-primary` is now empty, which made the notice black on black in the dark theme. Keep a fallback color.
+- **Do not hide the other Shorts with `display: none`.** It blocks every scroll, but YouTube then computes positions from a collapsed list: it jumped to another Short when hiding came on mid-queue, and its arrows stayed broken after hiding went off. `visibility: hidden` keeps the space.
+- **Seeking to the last second of a Short reports the end at once,** even with `loop` on. When testing autoscroll, start about 3 seconds before the end.
+- After hiding is switched off, the current Short keeps repeating. Autoscroll returns with the next one.
 - Signed out, YouTube replaces the grid with "Try searching to get started", so the popup may say it can't find the feed.

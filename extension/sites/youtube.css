@@ -29,3 +29,25 @@ html[data-be-productive~="feed"] :is(
     color: var(--yt-sys-color-baseline--text-secondary, #808080);
   }
 }
+
+html[data-be-productive~="shorts-arrows"] :is(
+  ytd-shorts > .navigation-container
+) {
+  display: none !important;
+}
+
+/*
+ * The arrow keys and YouTube's own scripts scroll too, so switching off scrolling is not enough. With
+ * the current Short as the only snap point, every such scroll lands where it started. The other Shorts
+ * keep their space, because YouTube computes positions from it.
+ */
+html[data-be-productive~="shorts-queue"] :is(
+  ytd-shorts #shorts-container:has(.reel-video-in-sequence-new ytd-player)
+) {
+  overflow: hidden !important;
+
+  .reel-video-in-sequence-new:not(:has(ytd-player)) {
+    scroll-snap-align: none !important;
+    visibility: hidden !important;
+  }
+}

@@ -12,13 +12,14 @@ The core knows nothing about particular sites. Each site is a rules file and a C
 - **Still one switch per site.** The owner asked for those things to be removed, not for separate controls. Give parts their own switches only when the owner wants to keep one of them.
 - **Settings are stored per site,** so changing one never disturbs another.
 
-## 2. CSS hides content; JavaScript only sets one attribute
+## 2. CSS hides content; JavaScript sets one attribute and, rarely, intercepts an event
 
 `content.js` lists the parts to hide in `data-be-productive` on `<html>`, and the site's CSS does the rest. CSS keeps working while the page re-renders, needs no scan of the page, and is undone by removing the attribute.
 
 - **An attribute, not a class,** because React rewrites `className` when it re-renders.
 - **Rejected: removing feed nodes.** React throws or restores them.
 - **Rejected: a MutationObserver over the whole page,** including to find boxes by their heading text. Several similar extensions do this. It runs constantly, depends on the interface language and invites feedback loops. `:has()` with link addresses and component ids has been enough. The only observer here watches that single attribute on `<html>`.
+- **`intercept`, for what CSS cannot stop.** A part can list event handlers that run before the page's own, and only while the part is hidden. Added for YouTube Shorts, where autoscroll in a background tab loads the next Short without scrolling. Use it last: whatever CSS can do survives redesigns better and undoes itself. **Rejected: blocking the wheel and keys this way,** because it misses routes nobody listed and could swallow keys the owner is typing.
 
 ## 3. For endless lists, hide the items and keep the list element
 

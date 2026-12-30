@@ -4,6 +4,9 @@ Mistakes that already cost time. Add new ones at the top of the right section, w
 
 ## From building this project
 
+- **2026-12-29: hiding things can break the page's own arithmetic.** YouTube computes the current Short from scroll positions, so `display: none` on the others made it jump to a wrong one, and left its controls broken after hiding went off. Where a page measures its content, use `visibility: hidden`, and always test switching on and off in the middle.
+- **2026-12-29: test the cause, not only the visible route.** Every scroll was blocked, yet autoscroll in a background tab would have moved on, because it does not scroll. Reading the site's handler (`Runtime.getProperties`, then `Debugger.getScriptSource`) showed it at once.
+- **2026-12-29: run the same steps without the extension.** Shorts also changed when the window was resized. A control run showed that YouTube does this by itself.
 - **2026-12-29: the address can change before the page does.** YouTube kept Home on screen for up to 426 ms after the address had moved on, so hiding by address would have flashed the feed. When a site marks its pages in the markup, select on that mark.
 - **2026-12-29: a site's own color variable can vanish.** The YouTube notice used one from memory that no longer exists, and was black on black in the dark theme. The tests passed; only a screenshot showed it. Look at every notice in both themes, and give variables a fallback.
 - **2026-12-29: some sites can be checked live without the owner.** YouTube works signed out, in the throwaway Chrome from `test/chrome.mjs`: call `open` without `respond`. Where a feed needs an account, try the rule on a public page built from the same elements.

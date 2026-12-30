@@ -50,6 +50,15 @@
   navigation.addEventListener('currententrychange', apply);
   document.addEventListener('visibilitychange', apply);
 
+  // Lets a hidden part handle events before the page sees them, for what CSS cannot stop.
+  for (const { id, intercept = {} } of site.parts) {
+    for (const [type, handle] of Object.entries(intercept)) {
+      addEventListener(type, (event) => {
+        if (root.dataset.beProductive?.split(' ').includes(id)) handle(event);
+      }, true);
+    }
+  }
+
   // React can strip unknown attributes from <html> when it re-renders the document.
   new MutationObserver(apply).observe(root, { attributeFilter: ['data-be-productive'] });
 

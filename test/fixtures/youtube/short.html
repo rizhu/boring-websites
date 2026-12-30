@@ -1,0 +1,87 @@
+<!doctype html>
+<!-- Watching a Short, desktop. Structure copied from the owner's live page on 2026-12-29 with "Copy page
+     layout". The script imitates what ytd-shorts did on the live site that day; see docs/sites/youtube.md.
+     Content is invented. Three earlier Shorts sit above the opened one, as when opening from a channel. -->
+<html lang="en">
+  <head>
+    <title>A Short - YouTube</title>
+    <style>
+      body { margin: 0 }
+      ytd-app, ytd-shorts, ytd-player, ytd-reel-video-renderer { display: block }
+      #shorts-container { height: calc(100vh - 56px); margin-top: 56px; overflow-y: scroll; scroll-snap-type: y mandatory }
+      .reel-video-in-sequence-new { height: calc(100vh - 96px); margin-bottom: 16px; scroll-snap-align: center; width: 400px }
+      ytd-player { height: 100% }
+      .navigation-container { position: absolute; right: 0; top: 56px }
+      #anchored-panel { position: absolute; left: 500px; top: 56px; width: 300px; height: 300px; overflow-y: auto }
+    </style>
+  </head>
+  <body>
+    <ytd-app><div id="content"><ytd-page-manager id="page-manager">
+      <ytd-shorts role="main">
+        <div id="shorts-container"><div id="shorts-inner-container">
+          <div id="initial-player-container"></div>
+        </div></div>
+        <div id="shorts-panel-container"><div id="anchored-panel"><div style="height: 2000px">Comments</div></div></div>
+        <div class="navigation-container">
+          <div id="navigation-button-up"><button aria-label="Previous video">Up</button></div>
+          <div id="navigation-button-down"><button aria-label="Next video">Down</button></div>
+        </div>
+      </ytd-shorts>
+    </ytd-page-manager></div></ytd-app>
+    <script>
+      const EARLIER = 3;
+      const container = document.getElementById('shorts-container');
+      const reels = Array.from({ length: 9 }, () => {
+        const reel = document.createElement('div');
+        reel.className = 'reel-video-in-sequence-new';
+        document.getElementById('shorts-inner-container').append(reel);
+        return reel;
+      });
+      const player = document.createElement('ytd-player');
+      player.innerHTML = '<video class="video-stream"></video>';
+      const video = player.firstChild;
+
+      window.index = 0; // like YouTube, counted from the Short that was opened
+      window.autoscroll = false;
+      window.inBackground = false;
+      const measure = () => reels[1].offsetTop - reels[0].offsetTop;
+      let itemHeight = measure();
+
+      const load = (next) => {
+        if (!reels[next + EARLIER]) return;
+        window.index = next;
+        reels[next + EARLIER].append(player);
+        video.loop = !window.autoscroll;
+        history.replaceState({}, '', `/shorts/short${next + EARLIER}`);
+      };
+      const scrollToShort = (next) => container.scrollTo({ top: (next + EARLIER) * itemHeight });
+      const settled = () => new Promise((resolve) => setTimeout(resolve, 100));
+
+      reels[EARLIER].append(player);
+      video.loop = true;
+      scrollToShort(0);
+      // The live page keeps using the old height after the window changes, so it picks a wrong Short.
+      container.addEventListener('scroll', () => requestAnimationFrame(() => {
+        const next = Math.round(container.scrollTop / itemHeight) - EARLIER;
+        if (next !== window.index) load(next);
+      }));
+      addEventListener('keydown', ({ key }) => {
+        if (key === 'ArrowDown') scrollToShort(window.index + 1);
+        if (key === 'ArrowUp') scrollToShort(window.index - 1);
+      });
+      document.querySelector('#navigation-button-down button').onclick = () => scrollToShort(window.index + 1);
+      document.querySelector('#navigation-button-up button').onclick = () => scrollToShort(window.index - 1);
+
+      // Plays the last moments of the current Short.
+      window.finishShort = async () => {
+        if (window.autoscroll) video.loop = false; // YouTube resets it whenever the player changes state
+        video.dispatchEvent(new Event('timeupdate'));
+        if (!video.loop) {
+          if (window.inBackground) load(window.index + 1);
+          else scrollToShort(window.index + 1);
+        }
+        await settled();
+      };
+    </script>
+  </body>
+</html>

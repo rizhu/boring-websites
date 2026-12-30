@@ -2,6 +2,18 @@
 
 Some sites are useful and also eat your day. This Chrome extension removes the endless feed and keeps the rest.
 
+## Features
+
+- Hides feeds, suggestions, comments and other endless parts on LinkedIn, Instagram, YouTube and Reddit's old layout.
+- Keeps the useful parts working: messages, search, notifications, profiles and single posts.
+- Lets you open a reel or Short someone sent you, without leading to the next one.
+- Has separate controls for each site.
+- Makes giving in slow: a long swipe and a one minute wait before you can show a site again.
+- Can show a site for 5 minutes, then hides everything again by itself.
+- Makes no network requests and collects nothing.
+
+## What it hides
+
 | Site | Hidden | Still works |
 |---|---|---|
 | LinkedIn | Home: the feed, puzzle games and "Add to your feed". My Network: the endless "Suggestions for you" | Messages, invitations, notifications, jobs, search, profiles, single posts, LinkedIn News |
@@ -11,9 +23,19 @@ Some sites are useful and also eat your day. This Chrome extension removes the e
 
 ## Install
 
-1. Open `chrome://extensions` and turn on **Developer mode** (top right).
-2. Click **Load unpacked** and choose the `extension` folder inside this project.
-3. Reload any tabs of the sites above that are already open.
+You need Chrome 123 or newer. There is nothing to build.
+
+1. Get the code. Either clone it, or click **Code → Download ZIP** on GitHub and unzip it:
+
+   ```sh
+   git clone https://github.com/rizhu/boring-websites.git
+   ```
+
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and choose the `extension` folder inside the project folder.
+4. Reload any tabs of the sites above that are already open.
+
+To update, run `git pull`, click the reload icon on the extension's card in `chrome://extensions`, and reload those tabs again.
 
 Chrome loads the extension from this folder. If you move or rename it, load it again; your settings start fresh.
 

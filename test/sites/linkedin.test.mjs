@@ -47,8 +47,40 @@ test('hides the posts, shows the notice, and leaves the rest of the page alone',
   for (const part of ['nav', '#profile-card', '#news-card', '#site-footer']) {
     assert.equal(await visible(page, part), true, part);
   }
-  const notice = await page.eval(`getComputedStyle(document.querySelector('[data-testid=mainFeed]'), '::before').content`);
+  const notice = await page.eval(`getComputedStyle(document.querySelector('[data-testid=mainFeed]'), '::after').content`);
   assert.match(notice, /Feed hidden/);
+  await finish(page);
+});
+
+test('keeps "Start a post" and nothing else of the feed', async () => {
+  const COMPOSER = '[aria-label="Start a post"]';
+  for (const [name, html] of Object.entries({ modern, renamed: modern.replace('data-testid="mainFeed"', '') })) {
+    const page = await ext.open(FEED, html);
+    assert.equal(await visible(page, COMPOSER), true, name);
+    for (const part of ['#sort-bar [role=listitem]', '#new-posts [role=listitem]', POST]) {
+      assert.equal(await visible(page, part), false, `${name} ${part}`);
+    }
+    const clickable = await page.eval(`(() => {
+      const composer = document.querySelector('${COMPOSER}');
+      const { x, y, width, height } = composer.getBoundingClientRect();
+      return composer.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    })()`);
+    assert.equal(clickable, true, name);
+    await finish(page);
+  }
+
+  // The older layout keeps it outside the list.
+  const older = await ext.open(FEED, legacy);
+  assert.equal(await visible(older, '.share-box-feed-entry__closed-share-box'), true);
+  await finish(older);
+});
+
+test('hides a post that takes the place of "Start a post"', async () => {
+  const [composer] = modern.match(/<div [^>]*id="composer">[\s\S]*?(?=<div data-lazy-mount-id="2")/);
+  const [between] = modern.match(/<div data-lazy-mount-id="2"[\s\S]*?(?=<div data-lazy-mount-id="5")/);
+  const page = await ext.open(FEED, modern.replace(composer, '').replace(between, ''));
+  assert.equal(await page.eval(`document.querySelector('[data-testid=mainFeed]').firstElementChild.className`), 'post');
+  assert.equal(await visible(page, POST), false);
   await finish(page);
 });
 

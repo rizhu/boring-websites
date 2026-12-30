@@ -16,7 +16,7 @@ Some sites are useful and also eat your day. This Chrome extension removes the e
 
 | Site | Hidden | Still works |
 |---|---|---|
-| LinkedIn | Home: the feed, puzzle games and "Add to your feed". My Network: the endless "Suggestions for you" | Messages, invitations, notifications, jobs, search, profiles, single posts, LinkedIn News |
+| LinkedIn | Home: the feed, puzzle games and "Add to your feed". My Network: the endless "Suggestions for you" | "Start a post", messages, invitations, notifications, jobs, search, profiles, single posts, LinkedIn News |
 | Instagram | The Reels tab in the menu. Home: everything after "You're all caught up", "Suggested for you" on the right, and stories you have already seen. Watching a reel: the arrows, and scrolling or keys to other reels | Posts from people you follow, new stories, messages, search, profiles, reels people send you |
 | YouTube | Shorts in the left sidebar. Home: all videos, and the row of topics under the search bar. Watching a video: the suggestions on the right, and comments. Watching a Short: comments, the arrows, and scrolling, keys or autoscroll to other Shorts | Search, Subscriptions, channels, playlists, history, videos with their description, transcript and live chat, and single Shorts |
 | Reddit (old layout) | Home, r/all and r/popular: all posts. Every page: the row of subreddits at the top. The link to r/all in the left panel | Subreddits, posts and comments, custom feeds, search, messages, notifications, the "my subreddits" menu |
@@ -55,7 +55,6 @@ Changes apply to open tabs immediately.
 
 ## Good to know
 
-- On LinkedIn, "Start a post" is part of the feed, so it is hidden too. Use a 5 minute pause to post.
 - On Instagram, suggested posts mixed in above "You're all caught up" stay. If a pause ends while you are among suggested posts, the page goes back to the top.
 - A LinkedIn notification that would lead to the feed opens the post itself.
 - If a feed shows up while hiding is on, open the popup on that page. It tells you whether the tab needs a reload or the site changed its layout.

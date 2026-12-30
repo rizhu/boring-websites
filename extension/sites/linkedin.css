@@ -2,19 +2,21 @@
  * content.js lists the parts to hide on this page in <html data-boring-websites="...">.
  * Keep each selector list identical to the part's `selectors` in linkedin.js.
  *
- * Endless lists: hide the items, not the list, so the list can show a notice through ::before
- * without inserting nodes that React does not know about.
+ * Endless lists: hide the items, not the list, so the list can show a notice through ::before or
+ * ::after without inserting nodes that React does not know about.
  */
 html[data-boring-websites~="feed"] :is(
   [data-testid="mainFeed"],
   main section[aria-label="Primary content"] > [role="list"],
   main .scaffold-finite-scroll
 ) {
-  > * {
+  /* The first item is "Start a post", which stays. It holds its list item directly; posts hold theirs
+     deeper, so a post in first place is still hidden. */
+  > :not(:first-child:has(> [role="listitem"])) {
     display: none !important;
   }
 
-  &::before {
+  &::after {
     content: "Feed hidden by Boring Websites";
     display: block;
     padding: 32px 16px;

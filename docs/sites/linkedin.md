@@ -2,7 +2,7 @@
 
 | Part | Page | What it is |
 |---|---|---|
-| `feed` | `/feed/` | The home feed |
+| `feed` | `/feed/` | The home feed, except "Start a post" |
 | `games` | `/feed/` | "LinkedIn Puzzle Games" box on the right |
 | `follow` | `/feed/` | "Add to your feed" box on the right |
 | `suggestions` | `/mynetwork/grow/` | The "Suggestions for you" people list that never ends |
@@ -11,7 +11,7 @@ Everything else stays. To repair the selectors, follow "Repairing a site" in `AG
 
 ## Selectors in use
 
-LinkedIn changes its markup without notice. Check the dates before trusting this. On 2026-12-29 the owner confirmed on the live site that `feed`, `games` and `follow` work. `suggestions` was rewritten that day and is not confirmed yet. Which selector of each list matched is not known.
+LinkedIn changes its markup without notice. Check the dates before trusting this. On 2026-12-29 the owner confirmed on the live site that `feed`, `games` and `follow` work. `suggestions` was rewritten that day and is not confirmed yet. The layout they copied that day shows that the first two selectors of `feed`, `games` and `follow` each match one element on their page, and the third none.
 
 ### feed
 
@@ -20,6 +20,12 @@ LinkedIn changes its markup without notice. Check the dates before trusting this
 | 1 | `[data-testid="mainFeed"]` | Inspected live on 2026-12-16 by [linkedin-filter](https://github.com/alighazal/linkedin-filter) and [linkedin-feed-filter](https://github.com/rmanak/linkedin-feed-filter); also used by [linkedin-feed-blocker](https://github.com/andrewpollack/linkedin-feed-blocker) and [linkedin-feed-hider](https://github.com/jenstools/linkedin-feed-hider) |
 | 2 | `main section[aria-label="Primary content"] > [role="list"]` | Same element by structure, inspected live on 2026-12-16. The label is English only. |
 | 3 | `main .scaffold-finite-scroll` | Layout before late 2025. Unknown whether anyone still gets it; harmless if not. |
+
+The rule hides every item of the list except a first one that holds its list item directly: `> :not(:first-child:has(> [role="listitem"]))`. That one is "Start a post".
+
+- **It is the first item.** linkedin-filter found `div[role=button][aria-label="Start a post"]` inside the first list item on 2026-12-16. linkedin-feed-hider keeps the first child for the same reason, and linkedin-feed-filter lists the first four as "Start a post", an empty spacer, the sort bar and "New posts".
+- **Its shape differs from a post's.** On the owner's page (2026-12-29) the first item holds a `div[role=listitem]` directly. Every post holds its own at the fourth level, inside a `div[componentkey]`. If a post ever comes first, it is hidden.
+- **If it disappears,** LinkedIn moved it or wrapped it. "Copy page layout" locates the text "Start a post" since 1.17.0, on English pages.
 
 ### games
 
@@ -50,7 +56,7 @@ LinkedIn changes its markup without notice. Check the dates before trusting this
 - **Loading:** in the copied layout nothing follows the list except an empty footer, so the element that triggers loading should be inside the hidden section. This is an inference: the layout does not show what triggers loading. If the owner reports a slow or busy My Network page, check this first.
 - **The first rule (until 1.3.0) failed.** It took the whole `mynetwork.Grow` container for the list. The container also holds the invitations, so the guard always switched the rule off.
 
-## Structure of Home (2026-11-23 to 2026-12-16)
+## Structure of Home (2026-11-23 to 2026-12-16, feed list 2026-12-29)
 
 ```
 main#workspace                                   the scrolling element
@@ -58,7 +64,10 @@ main#workspace                                   the scrolling element
   section[aria-label="Primary content"]
     div[role=list][data-testid=mainFeed][data-component-type=LazyColumn]
       div[data-lazy-mount-id]                    one per item, inline display: contents
-        ... div[role=listitem]                   "Start a post", sort bar, or a post
+        div[role=listitem]                       first item: "Start a post"
+      div[data-lazy-mount-id] ×3                 spacer, sort bar, "New posts"; insides not recorded
+      div[data-lazy-mount-id]                    a post
+        div[data-display-contents] > div > div[componentkey] > div[role=listitem][componentkey]
       div                                        empty; more posts load when it is visible
   aside[aria-label="Aside"]
     div > div                                    top group
@@ -95,7 +104,7 @@ footer                                                                        0p
 
 - **Only `/feed/`.** The older layout's `.scaffold-finite-scroll` is also used by lists on other pages. Single posts at `/feed/update/...` stay readable because people reach them from messages and notifications.
 - **Notification links go to the post.** Some open `/feed/?highlightedUpdateUrn=...`, the full feed with one post on top. With the feed hidden that is a dead end, so the extension opens `/feed/update/<urn>/`. The URN must match a strict pattern before it goes into a URL.
-- **"Start a post" is hidden with the feed.** It sits inside the feed list. Keeping it would depend on its position (first child) or its English label, and both can change. A 5 minute pause covers posting. Revisit if the owner posts often.
+- **"Start a post" stays, since 1.17.0.** It sits inside the feed list, so it was hidden at first, and posting took a pause. The owner asked for it back on 2026-12-29. The rule uses its position and shape, not its English label. If either changes, the box is hidden again but no post shows up.
 - **LinkedIn News stays.** The owner listed what should go, and News was not on the list.
 - **Only the endless list goes from My Network.** The short modules above it ("People you may know from ...", a puzzle card) were not on the list either.
 - **The other My Network tabs are untouched,** including the invitation manager.

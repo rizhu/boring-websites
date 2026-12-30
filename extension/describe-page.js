@@ -14,7 +14,7 @@ globalThis.BP.describePage = (site) => {
     'recommended', 'recommended for you', 'because you follow', 'people you may know', 'who to follow',
     'add to your feed', 'you might like', 'you may like', 'more to explore', 'discover more', 'up next',
     'for you', 'following', 'follow', 'favorites', 'trending', 'popular', 'explore', 'discover',
-    'reels', 'shorts', 'stories', 'live', 'news', 'games', 'home', 'search', 'messages', 'notifications',
+    'start a post', 'reels', 'shorts', 'stories', 'live', 'news', 'games', 'home', 'search', 'messages', 'notifications',
     'sponsored', 'promoted', 'ad', 'see all', 'show all', 'show more', 'see more', 'load more',
   ]);
   // Address segments that name a section of a site. Anything else could name a person or a post.

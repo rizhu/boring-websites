@@ -1,6 +1,8 @@
 <!doctype html>
-<!-- Home. Structure recorded on the live site between 2026-11-23 and 2026-12-16; see
-     docs/sites/linkedin.md. Content is invented, and the News card's place is a guess. -->
+<!-- Home. Structure recorded on the live site between 2026-11-23 and 2026-12-16, and the feed list from
+     the owner's page on 2026-12-29; see docs/sites/linkedin.md. Content is invented. Guesses: the News
+     card's place, and the insides of the sort bar and "New posts", shaped here like "Start a post" so
+     that the tests need the rule to tell them apart. -->
 <html lang="en">
   <head><title>Feed | LinkedIn</title></head>
   <body>
@@ -10,11 +12,22 @@
       <section aria-label="Primary content">
         <div role="list" data-testid="mainFeed" data-component-type="LazyColumn"
              style="display: flex; flex-direction: column; gap: 4px">
-          <div data-lazy-mount-id="1" style="display: contents">
-            <div role="listitem"><div role="button" aria-label="Start a post">Start a post</div></div>
+          <div data-lazy-mount-id="1" data-virtualized-item="1" style="display: contents" id="composer">
+            <div role="listitem"><div><div role="button" aria-label="Start a post" style="height: 80px">Start a post</div></div></div>
           </div>
-          <div data-lazy-mount-id="2" style="display: contents" class="post">
-            <div role="listitem" style="height: 300px"><h2>Feed post</h2><p>First post</p></div>
+          <div data-lazy-mount-id="2" data-virtualized-item="2" style="display: contents"><div></div></div>
+          <div data-lazy-mount-id="3" data-virtualized-item="3" style="display: contents" id="sort-bar">
+            <div role="listitem"><div role="button">Sort by: Top</div></div>
+          </div>
+          <div data-lazy-mount-id="4" data-virtualized-item="4" style="display: contents" id="new-posts">
+            <div role="listitem"><div role="button">New posts</div></div>
+          </div>
+          <div data-lazy-mount-id="5" data-virtualized-item="5" style="display: contents" class="post">
+            <div data-display-contents="true" style="display: contents"><div><div componentkey="k1">
+              <div role="listitem" componentkey="k2" style="height: 300px"><div data-display-contents="true" style="display: contents">
+                <div componentkey="k3"><h2><span>Feed post</span></h2><p>First post</p></div>
+              </div></div>
+            </div></div></div>
           </div>
           <div class="sentinel" style="min-height: 1px"></div>
         </div>

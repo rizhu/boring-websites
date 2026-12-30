@@ -25,7 +25,7 @@ The core knows nothing about particular sites. Each site is a rules file and a C
 
 ## 3. For endless lists, hide the items and keep the list element
 
-Side boxes are hidden whole. For endless lists the CSS targets the list's children, which leaves the list free to show "Feed hidden by Boring Websites" through `::before`. The notice makes it clear that the page is not broken, without inserting a node the site's framework does not know about.
+Side boxes are hidden whole. For endless lists the CSS targets the list's children, which leaves the list free to show "Feed hidden by Boring Websites" through `::before`, or `::after` where the first item stays, as on LinkedIn. The notice makes it clear that the page is not broken, without inserting a node the site's framework does not know about.
 
 `display: none` is intentional. Infinite scroll usually loads more when the end of the list becomes visible, so a hidden list should also stop loading. For LinkedIn, [linkedin-feed-filter](https://github.com/rmanak/linkedin-feed-filter) saw this on the live site, and our fixture imitates it.
 

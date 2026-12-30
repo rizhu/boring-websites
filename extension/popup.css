@@ -74,13 +74,13 @@ p {
 }
 
 .swipe:has(.handle:not([hidden])) .hint {
-  margin-left: 36px;
+  margin-right: 36px;
 }
 
 .handle {
   position: absolute;
   top: 2px;
-  left: 2px;
+  right: 2px;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -92,7 +92,7 @@ p {
 }
 
 .handle::before {
-  content: "\2192";
+  content: "\2190";
 }
 
 .handle:active {

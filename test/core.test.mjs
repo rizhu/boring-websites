@@ -73,35 +73,40 @@ test('settings of another site change nothing here', async () => {
   await finish(page);
 });
 
-// Drags the handle by a share of the way to the right end: 1 is all of it. The mouse has to travel
-// DRAG_RATIO times as far, so it goes back and forth within the window, as a real one would.
-async function drag(share, { from = 'handle', beforeRelease } = {}) {
+// Drags the handle in one sweep through the given stops, as shares of the way to the left end, and
+// lets go at the last. The pointer stops at the edge of the screen, as a real one does. Returns how
+// far the handle was at each stop.
+async function drag(stops, { from = 'handle', popupX = 900 } = {}) {
   await ext.popup.send('Page.bringToFront'); // Chrome takes seconds per mouse event in a background tab
-  const { x, y, way, ratio } = await ext.popup.eval(`(() => {
+  const { x, y, way, ratio } = await ext.popup.eval(`(async () => {
+    document.documentElement.style.marginLeft = '${popupX}px'; // 900: at the right, like the real popup
+    await Promise.all(${inPopup('.handle')}.getAnimations().map(({ finished }) => finished)); // sliding back
     const track = ${inPopup('.swipe')}.getBoundingClientRect();
     const handle = ${inPopup('.handle')}.getBoundingClientRect();
-    const x = ${JSON.stringify(from)} === 'handle' ? handle.x + handle.width / 2 : track.right - 10;
-    return { x, y: handle.y + handle.height / 2, way: track.right - handle.right, ratio: DRAG_RATIO };
+    const x = ${JSON.stringify(from)} === 'handle' ? handle.x + handle.width / 2 : track.left + 10;
+    return { x, y: handle.y + handle.height / 2, way: handle.left - track.left, ratio: DRAG_RATIO };
   })()`);
   const mouse = (type, at) => ext.popup.send('Input.dispatchMouseEvent', { type, x: at, y, button: 'left', buttons: 1, clickCount: 1 });
-  await mouse('mousePressed', x);
-  for (let left = way * share * ratio; left > 0; left -= 1000) {
-    await mouse('mouseMoved', x + Math.min(left, 1000));
-    await mouse('mouseMoved', x);
+  const positions = [];
+  let at = x;
+  await mouse('mousePressed', at);
+  for (const stop of stops) {
+    at = Math.max(x - way * ratio * stop, 0);
+    await mouse('mouseMoved', at);
+    positions.push(await ext.popup.eval(`-parseFloat(${inPopup('.handle')}.style.translate || 0)`));
   }
-  await beforeRelease?.();
-  await mouse('mouseReleased', x);
+  await mouse('mouseReleased', at);
+  return positions;
 }
-const handleAt = () => ext.popup.eval(`parseFloat(${inPopup('.handle')}.style.translate || 0)`);
 const saved = () => ext.popup.eval(`chrome.storage.local.get('linkedin').then((s) => s.linkedin)`);
 const hint = () => ext.popup.eval(`${inPopup('.hint')}.textContent`);
 const hintSays = (pattern) => waitFor(async () => pattern.test(await hint()), `the hint ${pattern}`);
 const swipeable = () => ext.popup.eval(`!${inPopup('.swipe')}.hidden && !${inPopup('.handle')}.hidden`);
 
-test('showing takes a long swipe, a minute of waiting and a second long swipe', async () => {
+test('showing takes a swipe, a minute of waiting and a second swipe', async () => {
   const page = await openFeed();
   await hintSays(/^Swipe to configure$/);
-  await drag(1);
+  await drag([1]);
   await hintSays(/^Wait \d+ s to configure$/);
   const wait = (await saved()).waitUntil - Date.now();
   assert.ok(wait > 55_000 && wait <= 60_000, `wait of ${wait} ms`);
@@ -112,7 +117,7 @@ test('showing takes a long swipe, a minute of waiting and a second long swipe', 
   await hintSays(/^Wait [12] s/);
   await hintSays(/^Swipe to show for 5 min$/); // without any event, so the popup must notice by itself
   assert.equal(await visible(page, POST), false);
-  await drag(1);
+  await drag([1]);
   await becomes(page, POST, 'visible');
   const left = (await saved()).pausedUntil - Date.now();
   assert.ok(left > 4.9 * 60_000 && left <= 5 * 60_000, `pause of ${left} ms`);
@@ -124,26 +129,32 @@ test('showing takes a long swipe, a minute of waiting and a second long swipe', 
   await finish(page);
 });
 
-test('a click, or a swipe that stops early, does nothing', async () => {
+test('a click, or a swipe that stops early or goes back, does nothing', async () => {
   await waitFor(swipeable, 'the handle');
-  await drag(0);
-  await drag(0, { from: 'the end' });
+  await drag([]);
+  await drag([], { from: 'the end' });
   const ratio = await ext.popup.eval('DRAG_RATIO');
-  await drag(1 / ratio, { beforeRelease: async () => { // the mouse goes as far as the handle has to
-    const moved = await handleAt();
-    assert.ok(moved > 1 && moved < 50, `the handle moved by ${moved} of about 190`);
-  } });
-  await drag(0.9, { beforeRelease: async () => assert.ok(await handleAt() > 150, 'moves to the left cost nothing') });
+  const [moved] = await drag([1 / ratio]); // the mouse goes as far as the handle has to
+  assert.ok(moved > 1 && moved < 100, `the handle moved by ${moved} of about 220`);
+  await drag([0.9]);
+  const [end, back] = await drag([1, 0.5]);
+  assert.ok(end > 200 && back > 0.4 * end && back < 0.6 * end, `the handle was at ${end}, then at ${back}`);
   await new Promise((resolve) => setTimeout(resolve, 200));
   assert.equal(await saved(), undefined);
   assert.equal(await ext.popup.eval(`${inPopup('.handle')}.style.translate`), '', 'the handle goes back');
+});
+
+test('one sweep is enough even with the popup at the left edge of the screen', async () => {
+  await waitFor(swipeable, 'the handle');
+  await drag([1], { popupX: 0 });
+  await hintSays(/^Wait/);
 });
 
 test('a second swipe that comes too late starts the wait again', async () => {
   const page = await openFeed();
   await ext.store('linkedin', { waitUntil: Date.now() - 6 * 60_000 });
   await hintSays(/^Swipe to configure/);
-  await drag(1);
+  await drag([1]);
   await hintSays(/^Wait/);
   assert.equal(await visible(page, POST), false);
   await finish(page);

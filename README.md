@@ -21,7 +21,7 @@ Chrome loads the extension from this folder. If you move or rename it, load it a
 
 Click the toolbar icon, or press **Option+Shift+P** (Alt+Shift+P on Windows and Linux). Each site has its own controls:
 
-1. **Swipe to configure.** Press on the round handle and keep the button down while you move the mouse to the right, again and again, until the handle reaches the end. Then let go. It moves 1 pixel for every 10 of the mouse, which takes about two passes across a laptop screen. Moving back to the left costs nothing; letting go early starts over.
+1. **Swipe to configure.** Press on the round handle, keep the button down and move the mouse to the left until the handle reaches the other end. Then let go. It moves 1 pixel for every 3 of the mouse, which takes about half the width of a laptop screen. Moving back takes it back, and letting go early starts over.
 2. **Wait one minute.** The wait keeps running if you close the popup.
 3. **Choose** within the next 5 minutes, or start over:
    - **Swipe to show for 5 min**, just as slowly. Everything hides itself again afterwards.

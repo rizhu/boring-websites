@@ -71,6 +71,15 @@ test('includes the page type that some sites put on their elements', async () =>
   assert.ok(layout.signs.some((line) => line.includes('ytd-browse[page-subtype="home"]')), layout.signs.join('\n'));
 });
 
+// Instagram marks a seen story only with the color of a drawn ring, and perhaps in its label.
+test('says which color a small drawing has and whether a label ends in "seen", without the name', async () => {
+  const labelled = fixture('instagram/home').replace('<div role="button"><canvas', '<div role="button" aria-label="Story by secret_name, not seen"><canvas');
+  const { text, layout } = await copyLayout('https://www.instagram.com/', labelled);
+  for (const color of ['color', 'grey', 'none']) assert.ok(layout.signs.some((line) => line.includes(`canvas {drawing ${color}}`)), color);
+  assert.ok(layout.signs.some((line) => line.includes('{aria-label ends in "not seen"}')));
+  assert.ok(!text.includes('secret_name'));
+});
+
 test('says so when Chrome does not let extensions read the page', async () => {
   const popup = ext.popup; // its own tab is an extension page, for which activeTab was never granted
   await popup.eval(`document.querySelector('#report button').click()`);

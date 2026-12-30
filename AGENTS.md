@@ -1,6 +1,6 @@
 # Be Productive: agent guide
 
-A Chrome extension for sites that are useful but also waste the owner's time. For each site it removes the doomscrolling part and keeps the rest working. On LinkedIn the home feed, puzzle games, "Add to your feed" box and endless people suggestions are hidden, while messages, invitations, notifications, jobs and profiles stay. On Instagram the Reels tab, the suggested posts after "You're all caught up" and the "Suggested for you" box beside the feed are hidden, and a reel that is opened does not lead to the next. On YouTube the Shorts entry in the sidebar and the whole Home feed are hidden, and a Short that is opened does not lead to the next. On Reddit's old layout the Home feed, r/all, r/popular and the row of subreddits at the top are hidden.
+A Chrome extension for sites that are useful but also waste the owner's time. For each site it removes the doomscrolling part and keeps the rest working. On LinkedIn the home feed, puzzle games, "Add to your feed" box and endless people suggestions are hidden, while messages, invitations, notifications, jobs and profiles stay. On Instagram the Reels tab, the suggested posts after "You're all caught up" the "Suggested for you" box beside the feed and the stories already seen are hidden, and a reel that is opened does not lead to the next. On YouTube the Shorts entry in the sidebar and the whole Home feed are hidden, and a Short that is opened does not lead to the next. On Reddit's old layout the Home feed, r/all, r/popular and the row of subreddits at the top are hidden.
 
 Breaking a useful part of a site is worse than briefly showing a feed. All sites live in this one extension; do not split it.
 
@@ -13,7 +13,7 @@ Plain Manifest V3. No build step, no dependencies, no `npm install`.
 | `extension/` | The folder Chrome loads. Only shipped files go here. |
 | `extension/core.js` | Site registry, default settings, the "is it hiding now" rule and the "which parts are on this page" rule |
 | `extension/content.js` | Runs on every supported site. Works out the state and lists the parts to hide in `<html data-be-productive="feed games">` |
-| `extension/sites/<id>.js` | One site's rules: hosts, its parts (each with an id, a page test, selectors and optionally `intercept`), and the optional hooks `redirect` and `startOver` |
+| `extension/sites/<id>.js` | One site's rules: hosts, its parts (each with an id, a page test, selectors and optionally `intercept` or `check`), and the optional hooks `redirect` and `startOver` |
 | `extension/sites/<id>.css` | One rule per part, active while the attribute lists that part |
 | `extension/describe-page.js` | Describes any live page's structure without its content; the popup runs it for "Copy page layout" |
 | `extension/popup.*` | One section per site: on/off switch, 5 and 15 minute pauses, warnings, "Copy page layout" |
@@ -81,6 +81,7 @@ Add a part to the site's `.js` and a matching rule to its `.css`, then extend it
 | LinkedIn `suggestions` | pass in Chrome 159, 2026-12-29 | not yet. The first rule failed; 1.3.1 is built from the layout the owner copied on 2026-12-29. Waiting for them to check it. |
 | Instagram `reels-tab`, `suggested-posts` | pass in Chrome 159, 2026-12-29 | yes, by the layout the owner copied on 2026-12-29 with hiding on: everything these parts target had a height of 0 |
 | Instagram `suggested-accounts` | pass in Chrome 159, 2026-12-29 | not yet. Built from that same layout. Waiting for the owner to check it. |
+| Instagram `seen-stories` | pass in Chrome 159, 2026-12-29 | not yet. Built from the scripts Instagram publishes, because the copied layout did not show the rings. Signed out there are no stories, so only the owner can check it. |
 | Instagram `reels-arrows`, `reels-queue` | pass in Chrome 159, 2026-12-29 | partly, by an agent, signed out, where Instagram uses a separate copy of the viewer; see `docs/sites/instagram.md`. Not yet confirmed by the owner. |
 | YouTube `shorts-tab`, `feed` | pass in Chrome 159, 2026-12-29 | partly, by an agent, signed out; see `docs/sites/youtube.md`. The owner's signed-in Home is not yet confirmed. |
 | YouTube `shorts-arrows`, `shorts-queue` | pass in Chrome 159, 2026-12-29 | partly, by an agent, signed out and with autoscroll forced on. Not yet confirmed by the owner. |

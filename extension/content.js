@@ -5,6 +5,7 @@
   const [site] = sites; // the manifest loads exactly one site file per page
   const root = document.documentElement;
   const RECHECK_MS = 60_000;
+  const CHECK_MS = 250;
 
   let settings = null; // null until storage answers; content is hidden meanwhile so it never flashes
   let recheck;
@@ -55,12 +56,21 @@
   document.addEventListener('visibilitychange', apply);
 
   // Lets a hidden part handle events before the page sees them, for what CSS cannot stop.
+  const isHidden = (id) => root.dataset.beProductive?.split(' ').includes(id);
   for (const { id, intercept = {} } of site.parts) {
     for (const [type, handle] of Object.entries(intercept)) {
       addEventListener(type, (event) => {
-        if (root.dataset.beProductive?.split(' ').includes(id)) handle(event);
+        if (isHidden(id)) handle(event);
       }, true);
     }
+  }
+
+  // Lets a hidden part look again at what changes without any event, such as a drawing.
+  const checked = site.parts.filter(({ check }) => check);
+  if (checked.length > 0) {
+    setInterval(() => {
+      if (!document.hidden) checked.filter(({ id }) => isHidden(id)).forEach(({ check }) => check());
+    }, CHECK_MS);
   }
 
   // React can strip unknown attributes from <html> when it re-renders the document.

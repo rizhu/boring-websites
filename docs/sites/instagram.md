@@ -5,6 +5,7 @@
 | `reels-tab` | every page | The "Reels" entry in the menu |
 | `suggested-posts` | every page, but it only matches on Home | Everything in the feed after "You're all caught up. You've seen all new posts from the past 3 days." |
 | `suggested-accounts` | every page, but it only matches beside the Home feed | The "Suggested for you" box in the right column |
+| `seen-stories` | every page, but it only matches on Home | People in the story row whose stories the owner has already seen |
 | `reels-arrows` | every page, but it only matches while watching a reel | The up and down arrows on the right |
 | `reels-queue` | the same | Every way to get from the opened reel to another: scrolling, keys, scripts |
 
@@ -40,6 +41,24 @@ All are built from the owner's live page, copied on 2026-12-29 (desktop, English
 | `main > div > div + div > div > div:has(> div > div > div > a[href^="/explore/people/"])` | `div + div` is the column beside the feed. The "See all" link finds the box in any language, and the fixed depth keeps the rule to that box. |
 
 The same link inside the feed must not match, or it could hide a followed post. A test covers this.
+
+### seen-stories
+
+`[data-pagelet="story_tray"]` is the row. `markStories` puts `data-be-productive-ring` on each `li` and the CSS hides the grey ones.
+
+The ring is a `canvas`. Its script, `PolarisStoryRing.react`, is public and shows the colors (dark theme, 2026-12-29):
+
+| Ring | Color |
+|---|---|
+| Seen | one flat grey, `54, 54, 54` |
+| New | gradient from yellow `255, 214, 0` to pink `255, 1, 105` to purple |
+| New, close friends | green, `28, 209, 79` |
+
+So a ring with any strong color is new, and one with only grey is seen. An entry without a ring stays, and so does everyone if Instagram stops using a canvas.
+
+Each `li` has a fixed place, `transform: translateX(<index × width>px)`, and only those near the visible part are in the page (`PolarisVirtualHSnapScroll.react`). Hiding some would leave holes, so the others are moved with `translate`, which adds to `transform` instead of replacing it.
+
+The label may also say it ("Story by ..., not seen"), but no source confirms that. "Copy page layout" now reports the color of small drawings and labels that end in "seen". If the part fails, ask for a new copy first.
 
 ### reels-arrows
 
@@ -114,6 +133,7 @@ div.html-div
 
 - **Suggested posts above the end stay.** The owner asked for the feed to end at "You're all caught up" and confirmed this on 2026-12-29.
 - **The "Suggested for you" box on the right goes; the rest of that column stays.** It stayed at first because it was not on the owner's list. They asked for it to go later on 2026-12-29.
+- **Seen stories go from the row only.** The owner does not want to rewatch them easily (2026-12-29). They still open from a profile or from the ring on a post. The owner's own story follows the same rule.
 - **Only the Reels tab goes, not reels.** Only moving on from an opened reel is blocked (asked for by the owner on 2026-12-29). People send reels in messages; they open at `/reels/<id>/` or `/reel/<id>/`. A profile's own tab is `/<user>/reels/`.
 - **All parts apply to every page.** A post or story opened from Home changes the address while the feed stays underneath.
 - **No notice.** Instagram's own message already explains why the feed ends.

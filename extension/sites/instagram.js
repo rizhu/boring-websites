@@ -18,6 +18,50 @@
     if (reel) reel.dataset.beProductiveKeep = '';
   }
 
+  // Whoever has a new story gets a colored ring: pink, or green for close friends. Once seen, it is
+  // grey. The ring is a drawing, which CSS cannot read. Copied first, to leave the page's own alone.
+  function ringColor(drawing) {
+    const SIZE = 24;
+    const copy = new OffscreenCanvas(SIZE, SIZE).getContext('2d', { willReadFrequently: true });
+    copy.imageSmoothingQuality = 'high';
+    let pixels;
+    try {
+      copy.drawImage(drawing, 0, 0, SIZE, SIZE);
+      pixels = copy.getImageData(0, 0, SIZE, SIZE).data;
+    } catch {
+      return 'none'; // empty, or holds a picture from another site
+    }
+    let color = 'none';
+    for (let i = 0; i < pixels.length; i += 4) {
+      const [red, green, blue, opacity] = pixels.subarray(i, i + 4);
+      if (opacity < 64) continue;
+      if (Math.max(red, green, blue) - Math.min(red, green, blue) > 60) return 'color';
+      color = 'grey';
+    }
+    return color;
+  }
+
+  // Every story has a fixed place in the row, so hiding some leaves holes. Remembers where the hidden
+  // ones are, because Instagram removes stories that are scrolled far away.
+  const hiddenPlaces = new Set();
+  function markStories() {
+    const stories = [...document.querySelectorAll('[data-pagelet="story_tray"] li')].flatMap((el) => {
+      const drawing = el.querySelector('canvas');
+      return drawing ? [{ el, color: ringColor(drawing), place: parseFloat(el.style.transform.split('translateX(')[1]) }] : [];
+    });
+    for (const { el, color, place } of stories) {
+      if (el.dataset.beProductiveRing !== color) el.dataset.beProductiveRing = color;
+      if (color === 'grey') hiddenPlaces.add(place);
+      else hiddenPlaces.delete(place);
+    }
+    const places = stories.map(({ place }) => place).sort((a, b) => a - b);
+    const width = Math.min(...places.slice(1).map((place, i) => place - places[i]));
+    for (const { el, place } of stories) {
+      const before = [...hiddenPlaces].filter((hidden) => hidden < place).length;
+      el.style.setProperty('--be-productive-shift', before > 0 ? `${-before * width}px` : '0px');
+    }
+  }
+
   globalThis.BP.sites.push({
     id: 'instagram',
     label: 'Instagram distractions',
@@ -58,6 +102,14 @@
         selectors: [
           'main > div > div + div > div > div:has(> div > div > div > a[href^="/explore/people/"])',
         ],
+      },
+      {
+        id: 'seen-stories',
+        name: 'stories already seen',
+        on: everywhere,
+        optional: true, // only Home has stories
+        selectors: ['[data-pagelet="story_tray"]'],
+        check: markStories,
       },
       {
         id: 'reels-arrows',

@@ -26,6 +26,23 @@ html[data-be-productive~="suggested-accounts"] :is(
   display: none !important;
 }
 
+/* The marks come from instagram.js. Until a story has one, keep it out of sight but in its place. */
+html[data-be-productive~="seen-stories"] :is(
+  [data-pagelet="story_tray"]
+) {
+  li[data-be-productive-ring="grey"] {
+    display: none !important;
+  }
+
+  li:has(canvas):not([data-be-productive-ring]) {
+    visibility: hidden !important;
+  }
+
+  li[data-be-productive-ring] {
+    translate: var(--be-productive-shift) !important;
+  }
+}
+
 html[data-be-productive~="reels-arrows"] :is(
   main > [role="toolbar"]
 ) {

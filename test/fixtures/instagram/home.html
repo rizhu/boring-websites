@@ -15,7 +15,7 @@
       <div class="html-div"><div><section>
         <main role="main"><div>
           <div><div>
-            <div><div data-pagelet="story_tray"><ul><li>A story</li></ul></div></div>
+            <div><div data-pagelet="story_tray"><div><div><div><div role="presentation"><div id="tray" style="overflow-x: auto; width: 640px"><ul style="position: relative; height: 108px; margin: 0; padding: 0; list-style: none"></ul></div></div></div></div></div></div></div>
             <div class="html-div"><div class="html-div">
               <div><div id="list"></div></div>
               <div id="loader"><div data-visualcompletion="loading-state" role="progressbar" style="height: 48px"></div></div>
@@ -33,6 +33,49 @@
         <footer role="contentinfo">Footer</footer>
       </section></div></div>
     </div></div></div>
+    <script>
+      // The story row, after the scripts Instagram publishes: a canvas ring per story, a fixed place for
+      // each, and only those near the visible part in the page.
+      const RINGS = { pink: ['rgb(255, 214, 0)', 'rgb(255, 1, 105)'], green: ['rgb(28, 209, 79)'], grey: ['rgb(54, 54, 54)'], none: [] };
+      window.stories = ['none', 'pink', 'green', 'pink', 'grey', 'pink', ...Array(6).fill('pink'), ...Array(12).fill('grey')];
+      const tray = document.getElementById('tray');
+      const row = tray.firstElementChild;
+      const WIDTH = 80;
+      const spacer = document.createElement('li');
+      spacer.style.cssText = `position: absolute; width: 1px; height: 1px; transform: translateX(${stories.length * WIDTH - 1}px)`;
+      row.append(spacer);
+      const shownStories = new Map();
+      const drawRing = (canvas, ring) => {
+        const pen = canvas.getContext('2d');
+        pen.clearRect(0, 0, 144, 144);
+        const colors = RINGS[ring];
+        if (colors.length === 0) return;
+        pen.strokeStyle = pen.createLinearGradient(0, 144, 144, 0);
+        colors.forEach((color, i) => pen.strokeStyle.addColorStop(i, color));
+        pen.lineWidth = 4;
+        pen.beginPath();
+        pen.arc(72, 72, 68, 0, 2 * Math.PI);
+        pen.stroke();
+      };
+      window.showStories = () => {
+        const from = Math.max(Math.floor(tray.scrollLeft / WIDTH) - 5, 0);
+        const to = Math.min(Math.ceil((tray.scrollLeft + 640) / WIDTH) + 5, stories.length);
+        for (const [i, el] of shownStories) if (i < from || i >= to) { el.remove(); shownStories.delete(i); }
+        for (let i = from; i < to; i += 1) {
+          if (!shownStories.has(i)) {
+            const el = document.createElement('li');
+            el.id = `story-${i}`;
+            el.style.cssText = `position: absolute; width: ${WIDTH}px; height: 100%; transform: translateX(${i * WIDTH}px)`;
+            el.innerHTML = '<div><div role="button"><canvas width="144" height="144" style="width: 72px; height: 72px"></canvas><span>someone</span></div></div>';
+            row.append(el);
+            shownStories.set(i, el);
+          }
+          drawRing(shownStories.get(i).querySelector('canvas'), stories[i]);
+        }
+      };
+      tray.addEventListener('scroll', window.showStories);
+      window.showStories();
+    </script>
     <script>
       const list = document.getElementById('list');
       const batches = [

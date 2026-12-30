@@ -96,7 +96,23 @@ globalThis.BP.describePage = (site) => {
     return Math.round(box.getBoundingClientRect().height);
   };
 
-  // Signs: known texts, links to known sections, end-of-feed artwork and loading indicators.
+  // Some sites draw a state, such as Instagram's rings around stories. Copied first, because asking a
+  // drawing for its pixels can break the page that owns it.
+  const drawingColor = (drawing) => {
+    const copy = new OffscreenCanvas(24, 24).getContext('2d');
+    copy.imageSmoothingQuality = 'high';
+    try {
+      copy.drawImage(drawing, 0, 0, 24, 24);
+      const { data } = copy.getImageData(0, 0, 24, 24);
+      const drawn = Array.from({ length: 24 * 24 }, (_, i) => data.subarray(i * 4, i * 4 + 4)).filter(([, , , opacity]) => opacity >= 64);
+      if (drawn.some(([r, g, b]) => Math.max(r, g, b) - Math.min(r, g, b) > 60)) return 'color';
+      return drawn.length > 0 ? 'grey' : 'none';
+    } catch {
+      return 'unreadable'; // empty, or holds a picture from another site
+    }
+  };
+
+  // Signs: known texts, links to known sections, end-of-feed artwork, loading indicators and states.
   const signs = new Map(); // element -> its own signs
   const signsWithin = new Map(); // element -> signs anywhere inside it
   const addSign = (el, sign) => {
@@ -125,6 +141,9 @@ globalThis.BP.describePage = (site) => {
     const [picture] = el.localName === 'img' ? el.src.match(PICTURES) ?? [] : [];
     if (picture) addSign(el, `picture ${picture}`);
     if (el.getAttribute('role') === 'progressbar') addSign(el, 'loading');
+    const [, seen] = el.getAttribute('aria-label')?.match(/\b(not seen|unseen|seen)\W*$/i) ?? [];
+    if (seen) addSign(el, `aria-label ends in "${seen.toLowerCase()}"`);
+    if (el.localName === 'canvas' && el.width <= 400) addSign(el, `drawing ${drawingColor(el)}`);
   }
   for (const link of links) {
     if (link.host === location.host && segments(link).every((segment) => SEGMENTS.has(segment))) {

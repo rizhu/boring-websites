@@ -137,16 +137,16 @@ test('keeps the scroll position when the end of the feed is still there, or on o
 
 test('switching tabs does not move a feed that is still being read', async () => {
   const page = await ext.open(HOME, home);
-  await page.eval('scrollTo(0, 300)');
+  await page.eval('scrollTo(0, 100)');
   assert.equal(await page.eval(`document.querySelector('#end')`), null);
   await page.eval(`document.dispatchEvent(new Event('visibilitychange'))`);
   await pause(60);
-  assert.equal(await page.eval('scrollY'), 300);
+  assert.equal(await page.eval('scrollY'), 100);
   await finish(page);
 });
 
 test('all parts apply to every page', () => {
   for (const pathname of ['/', '/direct/inbox/', '/p/ABC/']) {
-    assert.deepEqual(globalThis.BP.partsAt(site, { pathname }).map(({ id }) => id), ['reels-tab', 'suggested-posts', 'suggested-accounts', 'reels-arrows', 'reels-queue'], pathname);
+    assert.deepEqual(globalThis.BP.partsAt(site, { pathname }).map(({ id }) => id), ['reels-tab', 'suggested-posts', 'suggested-accounts', 'seen-stories', 'reels-arrows', 'reels-queue'], pathname);
   }
 });

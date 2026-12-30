@@ -22,7 +22,11 @@ label {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-height: 24px; /* the switch's, so that nothing moves when it appears */
   font-weight: 600;
+}
+
+label:has(:enabled) {
   cursor: pointer;
 }
 

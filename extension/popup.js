@@ -1,23 +1,31 @@
 const { sites, DEFAULTS, WAIT_MS, PAUSE_MS, isHiding, swipeAt, partsAt } = globalThis.BP;
 
-// Calls `done` once the handle was dragged all the way across and let go there. Not a range input:
-// a click or a single key would take that to the end.
+// How far the mouse has to move for the handle to move by 1. Slow on purpose.
+const DRAG_RATIO = 100;
+
+// Calls `done` once the handle was dragged all the way across and let go there. That takes more
+// than the width of a screen, so moves to the right add up and moves to the left cost nothing.
+// Not a range input: a click or a single key would take that to the end.
 function onSwipe(track, done) {
   const handle = track.querySelector('.handle');
-  let startX = 0;
+  let lastX = 0;
+  let moved = 0;
   const room = () => track.clientWidth - handle.offsetWidth - 2 * handle.offsetLeft;
-  const dragged = ({ clientX }) => Math.min(Math.max(clientX - startX, 0), room());
 
   handle.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
-    startX = event.clientX;
+    lastX = event.clientX;
+    moved = 0;
     handle.setPointerCapture(event.pointerId); // keeps the drag alive outside the handle and popup
   });
   handle.addEventListener('pointermove', (event) => {
-    if (handle.hasPointerCapture(event.pointerId)) handle.style.translate = `${dragged(event)}px`;
+    if (!handle.hasPointerCapture(event.pointerId)) return;
+    moved = Math.min(moved + Math.max(event.clientX - lastX, 0) / DRAG_RATIO, room());
+    lastX = event.clientX;
+    handle.style.translate = `${moved}px`;
   });
   handle.addEventListener('pointerup', (event) => {
-    if (handle.hasPointerCapture(event.pointerId) && dragged(event) === room()) done();
+    if (handle.hasPointerCapture(event.pointerId) && moved === room()) done();
   });
   handle.addEventListener('lostpointercapture', () => { handle.style.translate = ''; });
 }
@@ -51,14 +59,17 @@ async function render() {
     const hiding = isHiding(stored[id], now);
     const paused = enabled && !hiding;
 
-    find('input').checked = enabled;
     const swipe = swipeAt(stored[id], now);
+    const locked = enabled && swipe !== 'second'; // turning hiding on is always possible
+    find('input').checked = enabled;
+    find('input').hidden = locked;
+    find('input').disabled = locked; // a click on the label reaches even a hidden switch
     find('.swipe').hidden = !hiding;
     find('.handle').hidden = swipe === 'wait';
     find('.hint').textContent = {
-      first: 'Swipe to show for 5 min',
-      wait: `Wait ${Math.ceil((stored[id].waitUntil - now) / 1000)} s, then swipe again`,
-      second: 'Swipe again to show',
+      first: 'Swipe to configure',
+      wait: `Wait ${Math.ceil((stored[id].waitUntil - now) / 1000)} s to configure`,
+      second: 'Swipe to show for 5 min',
     }[swipe];
     find('.resume').hidden = !paused;
     let status = hiding ? 'Hidden.' : 'Visible.';
@@ -111,9 +122,7 @@ async function copyLayout() {
 }
 
 sites.forEach(addSection);
-document.querySelector('input').focus();
 document.querySelector('#report button').addEventListener('click', copyLayout);
 chrome.storage.local.onChanged.addListener(render);
 setInterval(render, 1000); // counts the wait down, and notices when a wait or a pause ends
-render();
-checkCurrentTab();
+render().then(checkCurrentTab); // in this order, because a locked switch cannot take the focus

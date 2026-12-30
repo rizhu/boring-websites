@@ -24,14 +24,37 @@ test('content is hidden before it can flash on screen', async () => {
   await finish(page);
 });
 
-test('the popup switch turns hiding off and on in an open tab', async () => {
+const switchShown = () => ext.popup.eval(`${inPopup('input')}.getBoundingClientRect().height > 0`);
+
+test('the popup switch turns hiding off only after the wait, and on at any time', async () => {
   const page = await openFeed();
-  await ext.popup.eval(`${inPopup('input')}.click()`);
+  const clickLabel = () => ext.popup.eval(`${inPopup('label')}.click()`);
+  for (const settings of [{}, { waitUntil: Date.now() + 60_000 }, { waitUntil: Date.now() - 6 * 60_000 }]) {
+    await ext.store('linkedin', settings);
+    await waitFor(async () => !(await switchShown()), 'the switch to be hidden');
+    await clickLabel(); // reaches a switch that is only hidden
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal((await saved()).enabled, true, JSON.stringify(settings));
+  }
+
+  await ext.store('linkedin', { waitUntil: Date.now() });
+  await waitFor(switchShown, 'the switch');
+  await clickLabel();
   await becomes(page, POST, 'visible');
   assert.equal(await ext.popup.eval(`${inPopup('.status')}.textContent`), 'Visible.');
-  await ext.popup.eval(`${inPopup('input')}.click()`);
+
+  await ext.store('linkedin', { enabled: false }); // as it is long after the wait
+  await waitFor(switchShown, 'the switch while hiding is off');
+  await clickLabel();
   await becomes(page, POST, 'hidden');
+  await waitFor(async () => !(await switchShown()), 'the switch to be locked again');
   await finish(page);
+});
+
+test('a pause does not offer the switch, which would make it permanent', async () => {
+  await ext.store('linkedin', { pausedUntil: Date.now() + 60_000 });
+  await waitFor(() => ext.popup.eval(`!${inPopup('.resume')}.hidden`), 'the resume button');
+  assert.equal(await switchShown(), false);
 });
 
 test('"off" survives a page load', async () => {
@@ -50,8 +73,9 @@ test('settings of another site change nothing here', async () => {
   await finish(page);
 });
 
-// Drags the handle by a share of the way to the right end: 1 is all of it. Moves like a real mouse.
-async function drag(share, { from = 'handle' } = {}) {
+// Drags the handle by a share of the way to the right end: 1 is all of it. The mouse has to travel
+// a hundred times as far, so it goes back and forth within the window, as a real one would.
+async function drag(share, { from = 'handle', beforeRelease } = {}) {
   await ext.popup.send('Page.bringToFront'); // Chrome takes seconds per mouse event in a background tab
   const { x, y, way } = await ext.popup.eval(`(() => {
     const track = ${inPopup('.swipe')}.getBoundingClientRect();
@@ -61,19 +85,24 @@ async function drag(share, { from = 'handle' } = {}) {
   })()`);
   const mouse = (type, at) => ext.popup.send('Input.dispatchMouseEvent', { type, x: at, y, button: 'left', buttons: 1, clickCount: 1 });
   await mouse('mousePressed', x);
-  if (share > 0) for (const step of [0.25, 0.5, 0.75, 1]) await mouse('mouseMoved', x + way * share * step);
-  await mouse('mouseReleased', x + way * share);
+  for (let left = way * share * 100; left > 0; left -= 1000) {
+    await mouse('mouseMoved', x + Math.min(left, 1000));
+    await mouse('mouseMoved', x);
+  }
+  await beforeRelease?.();
+  await mouse('mouseReleased', x);
 }
+const handleAt = () => ext.popup.eval(`parseFloat(${inPopup('.handle')}.style.translate || 0)`);
 const saved = () => ext.popup.eval(`chrome.storage.local.get('linkedin').then((s) => s.linkedin)`);
 const hint = () => ext.popup.eval(`${inPopup('.hint')}.textContent`);
 const hintSays = (pattern) => waitFor(async () => pattern.test(await hint()), `the hint ${pattern}`);
 const swipeable = () => ext.popup.eval(`!${inPopup('.swipe')}.hidden && !${inPopup('.handle')}.hidden`);
 
-test('showing takes a swipe, a minute of waiting and a second swipe', async () => {
+test('showing takes a long swipe, a minute of waiting and a second long swipe', async () => {
   const page = await openFeed();
-  await hintSays(/^Swipe to show for 5 min$/);
+  await hintSays(/^Swipe to configure$/);
   await drag(1);
-  await hintSays(/^Wait \d+ s, then swipe again$/);
+  await hintSays(/^Wait \d+ s to configure$/);
   const wait = (await saved()).waitUntil - Date.now();
   assert.ok(wait > 55_000 && wait <= 60_000, `wait of ${wait} ms`);
   assert.equal(await swipeable(), false);
@@ -81,7 +110,7 @@ test('showing takes a swipe, a minute of waiting and a second swipe', async () =
 
   await ext.store('linkedin', { waitUntil: Date.now() + 1500 }); // the rest of the minute, cut short
   await hintSays(/^Wait [12] s/);
-  await hintSays(/^Swipe again/); // without any event, so the popup must notice by itself
+  await hintSays(/^Swipe to show for 5 min$/); // without any event, so the popup must notice by itself
   assert.equal(await visible(page, POST), false);
   await drag(1);
   await becomes(page, POST, 'visible');
@@ -91,7 +120,7 @@ test('showing takes a swipe, a minute of waiting and a second swipe', async () =
   await waitFor(() => ext.popup.eval(`!${inPopup('.resume')}.hidden`), 'the resume button');
   await ext.popup.eval(`${inPopup('.resume')}.click()`);
   await becomes(page, POST, 'hidden');
-  await hintSays(/^Swipe to show/); // and the next time starts from the beginning
+  await hintSays(/^Swipe to configure/); // and the next time starts from the beginning
   await finish(page);
 });
 
@@ -99,7 +128,11 @@ test('a click, or a swipe that stops early, does nothing', async () => {
   await waitFor(swipeable, 'the handle');
   await drag(0);
   await drag(0, { from: 'the end' });
-  await drag(0.9);
+  await drag(0.01, { beforeRelease: async () => { // the mouse goes as far as the handle has to
+    const moved = await handleAt();
+    assert.ok(moved > 1 && moved < 3, `the handle moved by ${moved}`);
+  } });
+  await drag(0.9, { beforeRelease: async () => assert.ok(await handleAt() > 150, 'moves to the left cost nothing') });
   await new Promise((resolve) => setTimeout(resolve, 200));
   assert.equal(await saved(), undefined);
   assert.equal(await ext.popup.eval(`${inPopup('.handle')}.style.translate`), '', 'the handle goes back');
@@ -108,7 +141,7 @@ test('a click, or a swipe that stops early, does nothing', async () => {
 test('a second swipe that comes too late starts the wait again', async () => {
   const page = await openFeed();
   await ext.store('linkedin', { waitUntil: Date.now() - 6 * 60_000 });
-  await hintSays(/^Swipe to show/);
+  await hintSays(/^Swipe to configure/);
   await drag(1);
   await hintSays(/^Wait/);
   assert.equal(await visible(page, POST), false);

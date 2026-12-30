@@ -21,8 +21,13 @@ Chrome loads the extension from this folder. If you move or rename it, load it a
 
 Click the toolbar icon, or press **Option+Shift+P** (Alt+Shift+P on Windows and Linux). Each site has its own controls:
 
-- The switch turns hiding on or off until you change it.
-- **Swipe to show for 5 min** takes two swipes. Drag the round handle all the way to the right and let go. A one minute wait starts, and it keeps running if you close the popup. Then swipe again within 5 minutes, and everything shows for 5 minutes before it hides itself again. If you come back later than that, start over.
+1. **Swipe to configure.** Press on the round handle and keep the button down while you move the mouse to the right, again and again, until the handle reaches the end. Then let go. It moves 1 pixel for every 100 of the mouse, which takes about 13 passes across a laptop screen. Moving back to the left costs nothing; letting go early starts over.
+2. **Wait one minute.** The wait keeps running if you close the popup.
+3. **Choose** within the next 5 minutes, or start over:
+   - **Swipe to show for 5 min**, just as slowly. Everything hides itself again afterwards.
+   - The switch turns hiding off until you turn it on again.
+
+Turning hiding back on never needs a swipe or a wait.
 
 Changes apply to open tabs immediately.
 

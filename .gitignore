@@ -1,2 +1,29 @@
+# macOS
 .DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Chrome extensions: packed builds, signing keys, and the folder Chrome generates
+*.crx
+*.pem
+*.zip
+_metadata/
+
+# Node
 node_modules/
+npm-debug.log*
+coverage/
+
+# Secrets and local settings
+.env
+.env.*
+.claude/settings.local.json
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*~
